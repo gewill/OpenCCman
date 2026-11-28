@@ -1,0 +1,132 @@
+{
+  "source": "309bfb67d9bc6eec9771f8e2dce35ce07ab2a5dc",
+  "configuration": "Release arm64; isolated ad-hoc sandbox; s2t",
+  "provider_sha256": "5be66e3d9a9390504e017dd05b0057dee91b39b1587aca3e1c8ac9c091b61733",
+  "os": "macOS 27.2.1 (26B131)",
+  "hosts": {
+    "xcode": "27.2 (27B52)",
+    "textedit": "1.21 (419)"
+  },
+  "samples": [
+    {
+      "corpus": "LF, no trailing blanks",
+      "host": "textedit",
+      "input_bytes": 10485760,
+      "input_sha256": "1260aa2326c0e69754fc3ba2aa0c3af4fd99d429eee76d2d56166b839167f5f3",
+      "expected_bytes": 10485760,
+      "expected_sha256": "5d75aabb58d30e96ea885e3f7296ad19909d1af2a649f134184384dd6ee830d8",
+      "saved_bytes": 10485760,
+      "saved_sha256": "5d75aabb58d30e96ea885e3f7296ad19909d1af2a649f134184384dd6ee830d8",
+      "matches": true,
+      "observed_replacement_ms": 1540.578
+    },
+    {
+      "corpus": "LF, no trailing blanks",
+      "host": "textedit",
+      "input_bytes": 10485760,
+      "input_sha256": "1260aa2326c0e69754fc3ba2aa0c3af4fd99d429eee76d2d56166b839167f5f3",
+      "expected_bytes": 10485760,
+      "expected_sha256": "5d75aabb58d30e96ea885e3f7296ad19909d1af2a649f134184384dd6ee830d8",
+      "saved_bytes": 10485760,
+      "saved_sha256": "5d75aabb58d30e96ea885e3f7296ad19909d1af2a649f134184384dd6ee830d8",
+      "matches": true,
+      "observed_replacement_ms": 1508.677
+    },
+    {
+      "corpus": "LF, no trailing blanks",
+      "host": "textedit",
+      "input_bytes": 10485760,
+      "input_sha256": "1260aa2326c0e69754fc3ba2aa0c3af4fd99d429eee76d2d56166b839167f5f3",
+      "expected_bytes": 10485760,
+      "expected_sha256": "5d75aabb58d30e96ea885e3f7296ad19909d1af2a649f134184384dd6ee830d8",
+      "saved_bytes": 10485760,
+      "saved_sha256": "5d75aabb58d30e96ea885e3f7296ad19909d1af2a649f134184384dd6ee830d8",
+      "matches": true,
+      "observed_replacement_ms": 1850.772
+    },
+    {
+      "corpus": "LF, no trailing blanks",
+      "host": "xcode",
+      "input_bytes": 10485760,
+      "input_sha256": "1260aa2326c0e69754fc3ba2aa0c3af4fd99d429eee76d2d56166b839167f5f3",
+      "expected_bytes": 10485760,
+      "expected_sha256": "5d75aabb58d30e96ea885e3f7296ad19909d1af2a649f134184384dd6ee830d8",
+      "saved_bytes": 10485760,
+      "saved_sha256": "5d75aabb58d30e96ea885e3f7296ad19909d1af2a649f134184384dd6ee830d8",
+      "matches": true,
+      "observed_replacement_ms": 1869.494
+    },
+    {
+      "corpus": "LF, no trailing blanks",
+      "host": "xcode",
+      "input_bytes": 10485760,
+      "input_sha256": "1260aa2326c0e69754fc3ba2aa0c3af4fd99d429eee76d2d56166b839167f5f3",
+      "expected_bytes": 10485760,
+      "expected_sha256": "5d75aabb58d30e96ea885e3f7296ad19909d1af2a649f134184384dd6ee830d8",
+      "saved_bytes": 10485760,
+      "saved_sha256": "5d75aabb58d30e96ea885e3f7296ad19909d1af2a649f134184384dd6ee830d8",
+      "matches": true,
+      "observed_replacement_ms": 2063.097
+    },
+    {
+      "corpus": "LF, no trailing blanks",
+      "host": "xcode",
+      "input_bytes": 10485760,
+      "input_sha256": "1260aa2326c0e69754fc3ba2aa0c3af4fd99d429eee76d2d56166b839167f5f3",
+      "expected_bytes": 10485760,
+      "expected_sha256": "5d75aabb58d30e96ea885e3f7296ad19909d1af2a649f134184384dd6ee830d8",
+      "saved_bytes": 10485760,
+      "saved_sha256": "5d75aabb58d30e96ea885e3f7296ad19909d1af2a649f134184384dd6ee830d8",
+      "matches": true,
+      "observed_replacement_ms": 2227.394
+    },
+    {
+      "corpus": "CRLF, trailing blanks",
+      "host": "textedit",
+      "input_bytes": 10485760,
+      "input_sha256": "8a020df3f5bf1f4e69a4b080da6616d69448a39a30e01a35b3683a8518edb816",
+      "expected_bytes": 10485760,
+      "expected_sha256": "b00171e98ff0187530a7b44caeed0ec4532b991a5604fd6bbe2ce6d82c7f91bc",
+      "saved_bytes": 10485760,
+      "saved_sha256": "b00171e98ff0187530a7b44caeed0ec4532b991a5604fd6bbe2ce6d82c7f91bc",
+      "matches": true,
+      "observed_replacement_ms": 1600.474
+    },
+    {
+      "corpus": "CRLF, trailing blanks",
+      "host": "xcode",
+      "input_bytes": 10485760,
+      "input_sha256": "8a020df3f5bf1f4e69a4b080da6616d69448a39a30e01a35b3683a8518edb816",
+      "expected_bytes": 10485760,
+      "expected_sha256": "b00171e98ff0187530a7b44caeed0ec4532b991a5604fd6bbe2ce6d82c7f91bc",
+      "saved_bytes": 10386840,
+      "saved_sha256": "c1b88b237f0e846a13d68558b94ce8b86cf66f0cbda4dbe4dd8971969ae8026c",
+      "matches": false,
+      "observed_replacement_ms": 25626.026
+    },
+    {
+      "corpus": "CRLF, trailing blanks",
+      "host": "xcode",
+      "input_bytes": 10485760,
+      "input_sha256": "8a020df3f5bf1f4e69a4b080da6616d69448a39a30e01a35b3683a8518edb816",
+      "expected_bytes": 10485760,
+      "expected_sha256": "b00171e98ff0187530a7b44caeed0ec4532b991a5604fd6bbe2ce6d82c7f91bc",
+      "saved_bytes": 10386840,
+      "saved_sha256": "c1b88b237f0e846a13d68558b94ce8b86cf66f0cbda4dbe4dd8971969ae8026c",
+      "matches": false,
+      "observed_replacement_ms": 27146.933
+    },
+    {
+      "corpus": "LF, trailing blanks",
+      "host": "xcode",
+      "input_bytes": 10485760,
+      "input_sha256": "ea946f9b9728948688698b479f00ab7590e55e3be05b2e8c7a4be689e033ded4",
+      "expected_bytes": 10485760,
+      "expected_sha256": "90d0dbe71a8c4e0212af1bac6b8ba7d32fb6ad6daf7e4cd093b5cb2ace3a359e",
+      "saved_bytes": 10384931,
+      "saved_sha256": "cc7109a3f6f29a4cf4091f132fa140969dd17c1995fd3feee99ee9212515fd79",
+      "matches": false,
+      "observed_replacement_ms": 26773.656
+    }
+  ]
+}
