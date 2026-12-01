@@ -42,6 +42,7 @@ with tempfile.TemporaryDirectory(prefix="openccman-core-") as directory:
         root / "OpenCCman/Services/ChineseConversionService.swift",
         root / "OpenCCman/Services/TextFileService.swift",
         root / "OpenCCman/Services/StreamingTextFileService.swift",
+        root / "OpenCCman/Services/FileConversionRecovery.swift",
         root / "OpenCCman/Services/StreamingConversionPump.swift",
         root / "OpenCCman/Services/FileConversionPolicy.swift",
         root / "OpenCCman/Services/MobileLargeFileService.swift",

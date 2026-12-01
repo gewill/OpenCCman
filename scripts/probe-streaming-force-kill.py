@@ -7,6 +7,7 @@ staging directories after recording their identities and contents.
 """
 
 import argparse
+import fcntl
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -26,6 +27,7 @@ SOURCES = [
     "OpenCCman/Services/ChineseConversionService.swift",
     "OpenCCman/Services/TextFileService.swift",
     "OpenCCman/Services/StreamingTextFileService.swift",
+    "OpenCCman/Services/FileConversionRecovery.swift",
     "OpenCCman/Services/StreamingConversionPump.swift",
     "OpenCCman/Services/FileConversionPolicy.swift",
     "Tests/Benchmarks/StreamingForceKillProbe.swift",
@@ -102,6 +104,16 @@ def run_case(binary, phase, fixtures, output):
             current = stage.lstat()
             stage_identity = (current.st_dev, current.st_ino)
             before = snapshot(stage)
+            receipts = list((fixture / "recovery").iterdir())
+            if len(receipts) != 1 or not before or receipts[0].read_text() != str(stage / before[0]["name"]):
+                raise RuntimeError("Recovery receipt did not identify the in-progress temporary file")
+            with receipts[0].open() as receipt:
+                try:
+                    fcntl.flock(receipt, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    pass
+                else:
+                    raise RuntimeError("Active receipt was not protected by its process lock")
             process.send_signal(signal.SIGKILL)
             code = process.wait(timeout=10)
         if code != -signal.SIGKILL:
@@ -123,6 +135,8 @@ def run_case(binary, phase, fixtures, output):
             "staging_path": str(stage),
             "staging_after_kill": stage_children,
             "orphan_staging_after_next_process": stage.exists(),
+            "acknowledged_temporary_file": (fixture / "acknowledged-path").read_text(),
+            "receipts_after_normal_conversion": len(list((fixture / "recovery").iterdir())),
             "child_exit": code,
         }
     finally:

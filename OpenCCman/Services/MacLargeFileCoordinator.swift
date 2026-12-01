@@ -113,7 +113,8 @@ final class MacLargeFileCoordinator: ObservableObject {
        reportError: @escaping @MainActor (Error) -> Void = { NSApp.presentError($0) },
        operation: @escaping Operation = { source, destination, configuration, capacity, progress in
     try await StreamingTextFileService.convert(
-      source: source, destination: destination, configuration: configuration, capacity: capacity, progress: progress)
+      source: source, destination: destination, configuration: configuration, capacity: capacity, progress: progress,
+      recoveryDirectory: FileConversionRecovery.directory())
   }) {
     self.operation = operation
     self.reportError = reportError

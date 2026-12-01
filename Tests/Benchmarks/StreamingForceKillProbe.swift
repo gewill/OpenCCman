@@ -17,6 +17,18 @@ import OpenCC
     let stageRecord = fixture.appendingPathComponent("staging-path.txt")
     let source = try OpenedTextFile(url: fixture.appendingPathComponent("source.txt"))
 
+    let recovery = fixture.appendingPathComponent("recovery")
+    if phase == "normal" {
+      let notices = try FileConversionRecovery.pending(in: recovery)
+      precondition(notices.count == 1)
+      let stage = try String(contentsOf: stageRecord, encoding: .utf8)
+      let temporary = URL(fileURLWithPath: notices[0].temporaryPath)
+      precondition(temporary.deletingLastPathComponent().path == stage)
+      precondition(FileManager.default.fileExists(atPath: temporary.path))
+      try notices[0].acknowledge()
+      precondition(FileManager.default.fileExists(atPath: temporary.path))
+      try Data(temporary.path.utf8).write(to: fixture.appendingPathComponent("acknowledged-path"))
+    }
     let hooks = StreamingTextFileService.Hooks(
       temporaryDirectoryCreated: { directory in
         try! Data(directory.path.utf8).write(to: stageRecord, options: .atomic)
@@ -38,8 +50,10 @@ import OpenCC
           holdForParent()
         }
       },
-      hooks: hooks
+      recoveryDirectory: recovery, hooks: hooks
     )
+    let remaining = try FileConversionRecovery.pending(in: recovery)
+    precondition(remaining.isEmpty)
     precondition(phase == "normal", "The parent should have terminated the blocked child")
   }
 
