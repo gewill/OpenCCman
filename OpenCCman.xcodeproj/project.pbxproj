@@ -92,6 +92,7 @@
 		BE4296832B41BB7300AA1139 /* ReviewHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4296812B41BB7300AA1139 /* ReviewHandler.swift */; };
 		BE4296862B41BF3100AA1139 /* PickableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4296852B41BF3100AA1139 /* PickableView.swift */; };
 		BE727E2C2B2DE16400C63DB2 /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE727E2B2B2DE16400C63DB2 /* HomeViewModel.swift */; };
+		CC2800000000000000000001 /* ConversionHistoryScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC2800000000000000000002 /* ConversionHistoryScene.swift */; };
 		BE727E2E2B2DF60400C63DB2 /* SegmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE727E2D2B2DF60400C63DB2 /* SegmentView.swift */; };
 		BE727E342B2DF85E00C63DB2 /* UserDefaultsKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE727E332B2DF85E00C63DB2 /* UserDefaultsKeys.swift */; };
 		BE727E382B2E00D000C63DB2 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = BE727E3A2B2E00D000C63DB2 /* Localizable.strings */; };
@@ -113,6 +114,7 @@
 		43088A90EB27980ABB8606C3 /* ProAccessUpdate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 860A8029E8FF16CE13720671 /* ProAccessUpdate.swift */; };
 		E39431E564324EF0BF15AE10 /* ConversionDiff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 297DDBA43E1D485892AB2741 /* ConversionDiff.swift */; };
 		BFD6A84D2DF049739A0546A3 /* ConversionDiffSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C7AFDA11A5645F2AEE661E6 /* ConversionDiffSnapshot.swift */; };
+		CC2800000000000000000003 /* ConversionHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC2800000000000000000004 /* ConversionHistory.swift */; };
 		C02900000000000000000012 /* ActionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02900000000000000000002 /* ActionViewController.swift */; };
 		C02900000000000000000013 /* TextActionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02900000000000000000003 /* TextActionView.swift */; };
 		C02900000000000000000014 /* TextActionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02900000000000000000004 /* TextActionModel.swift */; };
@@ -234,6 +236,7 @@
 		BE4296812B41BB7300AA1139 /* ReviewHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ReviewHandler.swift; sourceTree = "<group>"; };
 		BE4296852B41BF3100AA1139 /* PickableView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PickableView.swift; sourceTree = "<group>"; };
 		BE727E2B2B2DE16400C63DB2 /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
+		CC2800000000000000000002 /* ConversionHistoryScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionHistoryScene.swift; sourceTree = "<group>"; };
 		BE727E2D2B2DF60400C63DB2 /* SegmentView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SegmentView.swift; sourceTree = "<group>"; };
 		BE727E332B2DF85E00C63DB2 /* UserDefaultsKeys.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = UserDefaultsKeys.swift; sourceTree = "<group>"; };
 		BE727E392B2E00D000C63DB2 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -256,6 +259,7 @@
 		860A8029E8FF16CE13720671 /* ProAccessUpdate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCCman/Model/ProAccessUpdate.swift; sourceTree = SOURCE_ROOT; };
 		297DDBA43E1D485892AB2741 /* ConversionDiff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionDiff.swift; sourceTree = "<group>"; };
 		0C7AFDA11A5645F2AEE661E6 /* ConversionDiffSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionDiffSnapshot.swift; sourceTree = "<group>"; };
+		CC2800000000000000000004 /* ConversionHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionHistory.swift; sourceTree = "<group>"; };
 		C02900000000000000000001 /* OpenCCmanTextAction.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OpenCCmanTextAction.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		C02900000000000000000002 /* ActionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionViewController.swift; sourceTree = "<group>"; };
 		C02900000000000000000003 /* TextActionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextActionView.swift; sourceTree = "<group>"; };
@@ -356,6 +360,7 @@
 				BE3AEC882B2EF17700820673 /* RootView.swift */,
 				BEA770E82B2C904900AFA2F0 /* HomeScene.swift */,
 				BE727E2B2B2DE16400C63DB2 /* HomeViewModel.swift */,
+				CC2800000000000000000002 /* ConversionHistoryScene.swift */,
 				BE3AEC8F2B2EF25000820673 /* SettingsScene.swift */,
 				09DBEC4E2E3BC32F00DD9C5B /* ShortcutSettingsScene.swift */,
 				BE3AEC922B2EF25000820673 /* FeedbackScene.swift */,
@@ -413,6 +418,7 @@
 			children = (
 				14C5B905AAE54E0EB4641B5D /* WorkspaceLayout.swift */,
 				0C7AFDA11A5645F2AEE661E6 /* ConversionDiffSnapshot.swift */,
+				CC2800000000000000000004 /* ConversionHistory.swift */,
 				297DDBA43E1D485892AB2741 /* ConversionDiff.swift */,
 				C02500000000000000000012 /* BatchConversionPlan.swift */,
 				CC0913202600000000000002 /* WhatsNew.swift */,
@@ -659,6 +665,7 @@
 				F37DBF9DC8F743048617A866 /* WorkspacePreferences.swift in Sources */,
 				C6DC3122255A43B8BDC575DD /* WorkspaceLayout.swift in Sources */,
 				BFD6A84D2DF049739A0546A3 /* ConversionDiffSnapshot.swift in Sources */,
+				CC2800000000000000000003 /* ConversionHistory.swift in Sources */,
 				E39431E564324EF0BF15AE10 /* ConversionDiff.swift in Sources */,
 				CC0913202600000000000101 /* WhatsNewView.swift in Sources */,
 				CC0913202600000000000001 /* WhatsNew.swift in Sources */,
@@ -698,6 +705,7 @@
 				BE2C6D692B2D81A300FC4112 /* Constants.swift in Sources */,
 				BE3AEC942B2EF25000820673 /* ProScene.swift in Sources */,
 				BE727E2C2B2DE16400C63DB2 /* HomeViewModel.swift in Sources */,
+				CC2800000000000000000001 /* ConversionHistoryScene.swift in Sources */,
 				BE2C6D502B2D7ED000FC4112 /* ViewExtensions.swift in Sources */,
 				BE3F71DF2B2F4F47001496EA /* AppDelegate.swift in Sources */,
 				BE2C6D5A2B2D7ED000FC4112 /* IntExtensions.swift in Sources */,

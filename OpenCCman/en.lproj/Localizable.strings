@@ -378,3 +378,17 @@
 "ocr_use_text" = "Use as Source";
 "ocr_no_text" = "No text found. Try a clearer image.";
 "ocr_error" = "Could not read this image. Try another image.";
+
+"history_title" = "Conversion History";
+"history_enable" = "Save conversions on this device";
+"history_policy" = "When enabled, history saves the source, result and settings of successful workspace conversions on this device. It keeps up to 20 entries for 7 days, within 10 MiB total. Turning it off stops new entries. Existing entries can still be restored or deleted and expire as usual when the app runs.";
+"history_clear" = "Clear History";
+"history_delete" = "Delete";
+"history_restore" = "Restore";
+"history_confirm_clear" = "Permanently delete all conversion history on this device?";
+"history_confirm_delete" = "Permanently delete this entry?";
+"history_confirm_restore" = "Replace the current draft and result with this entry?";
+"history_empty" = "No saved conversions";
+"history_retry" = "Retry";
+"history_oversize" = "Conversion finished. This entry exceeds the 10 MiB history limit and was skipped.";
+"history_unavailable" = "Conversion history is unavailable. Try again in Conversion History.";

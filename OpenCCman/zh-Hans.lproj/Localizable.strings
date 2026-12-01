@@ -452,3 +452,17 @@
 "ocr_use_text" = "用作原文";
 "ocr_no_text" = "未识别到文字，请尝试更清晰的图片。";
 "ocr_error" = "无法读取这张图片，请尝试其他图片。";
+
+"history_title" = "转换历史";
+"history_enable" = "在本机保存转换记录";
+"history_policy" = "开启后，仅在本机保存主页成功转换的原文、结果和配置。最多保留 20 条、共 10 MiB，每条保留 7 天。关闭后停止新增；已有记录仍可恢复或删除，到期后在应用运行时清理。";
+"history_clear" = "清空历史";
+"history_delete" = "删除";
+"history_restore" = "恢复";
+"history_confirm_clear" = "永久删除本机的全部转换历史？";
+"history_confirm_delete" = "永久删除这条记录？";
+"history_confirm_restore" = "用这条记录替换当前原文和结果？";
+"history_empty" = "暂无转换记录";
+"history_retry" = "重试";
+"history_oversize" = "转换完成。这条记录超过历史容量上限 10 MiB，已跳过保存。";
+"history_unavailable" = "暂时无法读写转换记录，请在转换历史中重试。";
