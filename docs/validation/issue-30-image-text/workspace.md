@@ -20,7 +20,7 @@
 iPhone 17 模拟器，iOS 27.0，英语，上述隔离包，已安装可执行文件 SHA-256 为 `f10e3fa1f9e57ece8e4af9147b77282a02bdc99ba8c8fb5bf7d05b0a1391a451`。在「Text from Image → Choose Image → On My iPhone」依次选取两份 HEIC。
 
 1. 选取方向值为 6 的公开工作区截图。校对框出现完整简体样例句，同时将图中繁体段落开头识别成「昆標裹面」。点 Use as Source 后结果为空，再点 Convert。用独立 OpenCC 的 s2t 转换从工作区读回的完整原文，与工作区结果逐字节相同（各 292 个 UTF-8 字节）。这项比较验证识别后文本的转换，OCR 错字仍需校对。
-2. 选取含两张图像的 HEIC，文件索引 0 是 FIRST PAGE，索引 1 是主图 SECOND PAGE。系统文件选择器缩略图显示 SECOND PAGE，校对框只显示 FIRST PAGE。点 Cancel 后读回工作区，原文与上次转换结果均完整保留。
+2. 选取双图样本 `second-primary.heic`（SHA-256 为 `3f2103a182110dc6ea395ec32dd501ef17f48d1dc8fe035f7d165bf6ca223982`）。它由上节的 forward.heic 仅将 `pitm` 主图 item ID 从 1 改为 2 得到。ImageIO 读回两张图像，主图索引为 1；分别识别索引 0 和 1，文字依次为 FIRST PAGE 和 SECOND PAGE。系统文件选择器缩略图显示 SECOND PAGE，校对框只显示 FIRST PAGE。点 Cancel 后读回工作区，原文与上次转换结果均完整保留。
 3. 定向回归 `bash scripts/check-image-text.sh` 用仓库公开截图生成底层像素水平镜像、方向标记为 2 的 HEIC，核对写入的方向值并检查识别结果。当前实现通过；在独立源码副本关闭 ImageIO 缩略图方向变换，镜像稿的中文断言失败。
 
 在测试源码提交 `3005313` 上重跑该脚本，退出码为 0，依次输出：
