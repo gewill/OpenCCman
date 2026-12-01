@@ -47,3 +47,18 @@ fixture = prefix + b" " * (n - 1 - len(prefix)) + b"\n"
 `Sources/CoreChecks/Provider.swift` SHA-256 为 `163929ef85eb1e20848a4797ee114a5e32e8e3c9d460d20a2b42c2669f089c65`。
 
 `Sources/CoreChecks/PresetProbe.swift` SHA-256 为 `049e701c255528dee706d84376c4f04e00b5424898b02a0af5b483ac6dc8622a`。
+
+### 2026-12-01 同一剪贴板文本在两个宿主中的替换对照
+
+在 Xcode 27.2（27B52）和 TextEdit 的独立纯文本文稿中全选原文，粘贴相同的繁体文本，读取保存前的编辑器内容，再保存并比较文件。全程未调用系统服务。下列 Python 表达式可重建粘贴的 63 个 UTF-8 字节，每行末尾有两个 ASCII 空格。
+
+```python
+paste = "".join(line + "  \r\n" for line in ["簡體中文 軟件", "第二行 鼠標", "第三行 臺灣"]).encode()
+```
+
+| 宿主 | 保存前观察 | 实存结果 | 实存 SHA-256 |
+| --- | --- | --- | --- |
+| TextEdit | 编辑器文本与粘贴内容一致 | 63 字节，与粘贴内容逐字节相同 | `0d832746f81a5bc90308a9999ff978b0c0d3e8ba863da8f2e59f5c28fe6d1e5a` |
+| Xcode | 编辑器前两行已没有行尾空格 | 57 字节，恰好去掉六个行尾空格，三个 CRLF 均保留 | `081fa033f75def465df15e5e5734e50161a6704255470a53877b9f9fc861f4c0` |
+
+普通粘贴即可在本机 Xcode 复现行尾空格丢失。此小样本没有采集原 10 MiB 服务调用的剪贴板往返，原试验中空格消失的确切阶段仍待确认。原始粘贴字节、两份实存文件及观察记录保存在本机证据目录 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/22-hosts-20261128/xcode-replacement-9kfqfvg7/`。
