@@ -69,7 +69,8 @@ final class MacBatchConversionCoordinator: ObservableObject {
        operation: @escaping Operation = { source, destination, configuration, progress in
     try await StreamingTextFileService.convert(
       source: source, destination: destination, configuration: configuration, capacity: .standard,
-      replacingExisting: false, progress: progress)
+      replacingExisting: false, progress: progress,
+      recoveryDirectory: FileConversionRecovery.directory())
   }) {
     self.operation = operation
     self.qualified = qualified

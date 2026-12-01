@@ -19,6 +19,7 @@ struct HomeScene: View {
         .ignoresSafeArea()
       #if os(macOS)
         WorkspaceSurface(export: exportResult)
+          .safeAreaInset(edge: .top) { FileRecoveryNoticeView() }
       #else
         WorkspaceSurface(platform: .mobile, export: exportResult)
       #endif
@@ -149,3 +150,60 @@ struct HomeScene: View {
       .environmentObject(WhatsNewWindowState())
   }
 }
+
+#if os(macOS)
+@MainActor
+private final class FileRecoveryNotices: ObservableObject {
+  static let shared = FileRecoveryNotices()
+  @Published private(set) var notices: [FileConversionRecovery.Notice] = []
+  private var loaded = false
+
+  func load() async {
+    guard !loaded else { return }
+    loaded = true
+    do {
+      notices = try await Task.detached(priority: .utility) {
+        try FileConversionRecovery.pending(in: FileConversionRecovery.directory())
+      }.value
+    } catch {
+      loaded = false
+      NSApp.presentError(error)
+    }
+  }
+
+  func acknowledge(_ notice: FileConversionRecovery.Notice) {
+    do {
+      try notice.acknowledge()
+      notices.removeAll { $0.id == notice.id }
+    } catch { NSApp.presentError(error) }
+  }
+}
+
+private struct FileRecoveryNoticeView: View {
+  @ObservedObject private var recovery = FileRecoveryNotices.shared
+  @State private var expanded = false
+
+  var body: some View {
+    VStack {
+      if let notice = recovery.notices.first {
+        DisclosureGroup(isExpanded: $expanded) {
+          VStack(alignment: .leading, spacing: 6) {
+            Text("file_recovery_explanation").appFont(.body)
+            ScrollView {
+              Text(verbatim: notice.temporaryPath).textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxHeight: 65)
+            Button("file_recovery_acknowledge") { recovery.acknowledge(notice) }
+              .appNeumorphicButtonStyle(Capsule())
+          }
+        } label: {
+          Text("file_recovery_title").appFont(.headline)
+        }
+        .padding(8)
+      }
+    }
+    .task { await recovery.load() }
+  }
+}
+#endif

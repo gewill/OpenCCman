@@ -74,6 +74,7 @@ enum StreamingTextFileService {
     capacity: MacFileCapacity = .standard,
     replacingExisting: Bool = true,
     progress: @escaping @Sendable (UInt64, UInt64) -> Void = { _, _ in },
+    recoveryDirectory: URL? = nil,
     hooks: Hooks = Hooks()
   ) async throws -> Result {
     let cancellation = StreamingConversionCancellation()
@@ -88,7 +89,7 @@ enum StreamingTextFileService {
             let result = try run(source: source, destination: destination,
                                  configuration: ChineseConverter.Configuration(rawValue: configurationName)!,
                                  capacity: capacity, replacingExisting: replacingExisting,
-                                 progress: progress, cancellation: cancellation, hooks: hooks)
+                                 progress: progress, cancellation: cancellation, recoveryDirectory: recoveryDirectory, hooks: hooks)
             continuation.resume(returning: result)
           } catch ConversionError.invalidUTF8 {
             continuation.resume(throwing: TextFileService.FileError.invalidUTF8)
@@ -106,6 +107,7 @@ enum StreamingTextFileService {
     replacingExisting: Bool,
     progress: @Sendable (UInt64, UInt64) -> Void,
     cancellation: StreamingConversionCancellation,
+    recoveryDirectory: URL?,
     hooks: Hooks
   ) throws -> Result {
     defer { try? source.close() }
@@ -132,7 +134,11 @@ enum StreamingTextFileService {
                                                     appropriateFor: destination, create: true)
     hooks.temporaryDirectoryCreated(replacementDirectory)
     let temporaryURL = replacementDirectory.appendingPathComponent(UUID().uuidString + ".txt")
+    var receipt: FileConversionRecovery.Receipt?
     do {
+      if let recoveryDirectory {
+        receipt = try FileConversionRecovery.Receipt(in: recoveryDirectory, temporaryFile: temporaryURL)
+      }
       let storage = StorageMonitor(directory: replacementDirectory, query: hooks.availableBytes)
       // Keep the conservative full-job estimate out of the established 1 GiB
       // path. Same-volume atomic rename does not require a second output copy.
@@ -187,6 +193,7 @@ enum StreamingTextFileService {
           .error("Could not remove empty conversion directory: \(error.localizedDescription, privacy: .private)")
       }
       // A cancellation after the atomic commit cannot undo a completed export.
+      receipt?.finish()
       return Result(destination: destination, inputBytes: result.inputBytes, outputBytes: result.outputBytes)
     } catch {
       let primaryError = error
@@ -203,6 +210,7 @@ enum StreamingTextFileService {
       } catch {
         throw CleanupError(primaryError: primaryError, cleanupError: error, temporaryDirectory: replacementDirectory)
       }
+      receipt?.finish()
       throw primaryError
     }
   }

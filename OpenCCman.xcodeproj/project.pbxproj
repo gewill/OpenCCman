@@ -21,6 +21,7 @@
 		C05200000000000000000031 /* MacLargeFileTaskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C05200000000000000000032 /* MacLargeFileTaskView.swift */; };
 		C05200000000000000000021 /* MacLargeFileCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C05200000000000000000022 /* MacLargeFileCoordinator.swift */; };
 		C05200000000000000000011 /* StreamingTextFileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C05200000000000000000012 /* StreamingTextFileService.swift */; };
+		CC2170000000000000000001 /* FileConversionRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC2170000000000000000002 /* FileConversionRecovery.swift */; };
 		108B1CA1C79449CEB404F060 /* WorkspaceTextEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A4205A262DA48E58C8D9555 /* WorkspaceTextEditor.swift */; };
 		B57100000000000000000002 /* MainWindowSizing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A57100000000000000000002 /* MainWindowSizing.swift */; };
 		B57100000000000000000001 /* MainWindowGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A57100000000000000000001 /* MainWindowGeometry.swift */; };
@@ -165,6 +166,7 @@
 		C05200000000000000000032 /* MacLargeFileTaskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacLargeFileTaskView.swift; sourceTree = "<group>"; };
 		C05200000000000000000022 /* MacLargeFileCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacLargeFileCoordinator.swift; sourceTree = "<group>"; };
 		C05200000000000000000012 /* StreamingTextFileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingTextFileService.swift; sourceTree = "<group>"; };
+		CC2170000000000000000002 /* FileConversionRecovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileConversionRecovery.swift; sourceTree = "<group>"; };
 		2A4205A262DA48E58C8D9555 /* WorkspaceTextEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceTextEditor.swift; sourceTree = "<group>"; };
 		A57100000000000000000002 /* MainWindowSizing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCCman/View/MainWindowSizing.swift; sourceTree = SOURCE_ROOT; };
 		A57100000000000000000001 /* MainWindowGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCCman/Model/MainWindowGeometry.swift; sourceTree = SOURCE_ROOT; };
@@ -305,6 +307,7 @@
 				C05200000000000000000022 /* MacLargeFileCoordinator.swift */,
 				C02500000000000000000022 /* MacBatchConversionCoordinator.swift */,
 				C05200000000000000000012 /* StreamingTextFileService.swift */,
+				CC2170000000000000000002 /* FileConversionRecovery.swift */,
 				C25700000000000000000002 /* StreamingConversionPump.swift */,
 				C25700000000000000000004 /* FileConversionPolicy.swift */,
 				C25800000000000000000002 /* MobileLargeFileService.swift */,
@@ -663,6 +666,7 @@
 				C02500000000000000000021 /* MacBatchConversionCoordinator.swift in Sources */,
 				C02500000000000000000011 /* BatchConversionPlan.swift in Sources */,
 				C05200000000000000000011 /* StreamingTextFileService.swift in Sources */,
+				CC2170000000000000000001 /* FileConversionRecovery.swift in Sources */,
 				C25700000000000000000001 /* StreamingConversionPump.swift in Sources */,
 				C25700000000000000000003 /* FileConversionPolicy.swift in Sources */,
 				C25800000000000000000001 /* MobileLargeFileService.swift in Sources */,
