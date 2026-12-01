@@ -23,3 +23,27 @@
 | 重挂到独立空目录，原位置保持空置 | 原路径无法找到临时目录 | 从新挂载点能找到相同内容 |
 
 候选源码中，`MacLargeFileCoordinator.presentationError` 把本地化的 Finder 清理建议和中断时的绝对目录路径传给错误界面。任务窗口仍在时由任务面板显示；窗口已关闭时调用应用级错误报告。此次复核了源码和两个重挂位置的文件状态。尚未在签名 App 的失败面板或 Finder 中操作；改挂载点后，单靠旧绝对路径不足以定位。两次只读挂载均已卸载。
+
+### 环境与原始数据
+
+运行环境为 arm64 macOS 27.2.1（26B131）、Xcode 27.2（27B52）。[探针源码](volume-detach/Probe.swift) 与候选提交的 ChineseConversionService、TextFileService、StreamingTextFileService、StreamingConversionPump、FileConversionPolicy 编入同一个 SwiftPM 可执行目标，以 `swift build --build-system native -c release` 编译。报告提交仅增加文档。[源卷错误](volume-detach/source.json)、[目标卷错误](volume-detach/destination.json)、[两次只读重挂结果](volume-detach/reconnect.json) 保留原始观察值。
+
+控制进程在独立测试目录内运行以下命令。SRC、DST 是两轮各自的测试文件，CONTROL 是一直处于挂载状态的本地控制目录。只有确认 ready 文件内容为 1048576、挂载点对应本轮新建映像后才强制卸载。原始控制脚本和映像位置索引分别保存在本机证据目录 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/217-detach-20261201/` 的 run.py、reconnect.py 和 workdir。
+
+```sh
+hdiutil create -size 128m -fs HFS+ -volname QA217 "$IMAGE"
+hdiutil attach -nobrowse -mountpoint "$MOUNT" -plist "$IMAGE"
+# 在独立终端启动 Check "$SRC" "$DST" "$CONTROL"，等待 ready。
+hdiutil detach "$MOUNT" -force
+touch "$CONTROL/resume"
+# 等待探针退出，重挂并核对两个文件与 stage 文件所指目录。
+hdiutil attach -nobrowse -mountpoint "$MOUNT" -plist "$IMAGE"
+hdiutil detach "$MOUNT"
+# 重挂对照时分别指定原挂载点和空的新挂载点。
+hdiutil attach -readonly -nobrowse -mountpoint "$READONLY_MOUNT" -plist "$IMAGE"
+hdiutil detach "$READONLY_MOUNT"
+```
+
+探针源码 SHA-256 为 `76498bb4d3f9f9e18acbe2235ccb65d9fed080efc7ba21040d4af813046a9b2b`。
+
+Release 二进制 SHA-256 为 `7d8802aa536b4da482a6f1caed5ffb917de8b34301e5c3eb48096790f1a06063`。

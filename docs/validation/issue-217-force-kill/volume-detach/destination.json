@@ -1,0 +1,19 @@
+{
+  "side": "destination",
+  "boundary_bytes": 1048576,
+  "total": 22100000,
+  "initial": [
+    "49ec4e0e6176c63fc4c062db744c5a0f21cb00a92ef4c6a68ea0a3afc3128aad",
+    "5bde00cfd459fc81a137eda5cb7e7332cd4d2954cfef9e01aa79e40af100216d"
+  ],
+  "after": [
+    "49ec4e0e6176c63fc4c062db744c5a0f21cb00a92ef4c6a68ea0a3afc3128aad",
+    "5bde00cfd459fc81a137eda5cb7e7332cd4d2954cfef9e01aa79e40af100216d"
+  ],
+  "stage_exists": true,
+  "stage_files": [
+    1048534
+  ],
+  "exit": 2,
+  "error": "conversion failed: CleanupError(primaryError: Error Domain=NSCocoaErrorDomain Code=512 \"The file couldn\u2019t be saved.\" UserInfo={NSUnderlyingError=0x7bd48141e0 {Error Domain=NSPOSIXErrorDomain Code=5 \"Input/output error\"}}, cleanupError: Error Domain=NSCocoaErrorDomain Code=4 \"\u201cNSIRD_Check_XY0JrL\u201d couldn\u2019t be removed.\" UserInfo={NSUserStringVariant=(\n    Remove\n), NSFilePath=/private<fixture>/mount/.TemporaryItems/folders.501/TemporaryItems/NSIRD_Check_XY0JrL, NSURL=file:///private<fixture>/mount/.TemporaryItems/folders.501/TemporaryItems/NSIRD_Check_XY0JrL, NSUnderlyingError=0x7bd4814390 {Error Domain=NSPOSIXErrorDomain Code=2 \"No such file or directory\"}}, temporaryDirectory: file:///private<fixture>/mount/.TemporaryItems/folders.501/TemporaryItems/NSIRD_Check_XY0JrL/)\n"
+}
