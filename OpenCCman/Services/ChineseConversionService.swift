@@ -27,8 +27,43 @@ actor ChineseConversionService {
     return result
   }
 
+  static let previewByteLimit = 16 * 1024
+
+  enum PreviewError: Error {
+    case inputTooLarge, invalidSelection
+  }
+
+  struct PreviewResult: Identifiable {
+    let configuration: ChineseConverter.Configuration
+    let text: String
+    var id: String { configuration.rawValue }
+  }
+
+  /// Native editors report UTF-16 ranges. A caret previews the whole draft.
+  /// A long draft can still be compared by selecting a short passage.
+  func preview(_ draft: String, selection: NSRange? = nil) throws -> [PreviewResult] {
+    try Task.checkCancellation()
+    let text: String
+    if let selection, selection.length > 0 {
+      guard selection.length <= Self.previewByteLimit else { throw PreviewError.inputTooLarge }
+      guard selection.location != NSNotFound, let range = Range(selection, in: draft) else {
+        throw PreviewError.invalidSelection
+      }
+      text = String(draft[range])
+    } else {
+      text = draft
+    }
+    guard text.utf8.prefix(Self.previewByteLimit + 1).count <= Self.previewByteLimit else {
+      throw PreviewError.inputTooLarge
+    }
+    return try ChineseConverter.Configuration.allCases.map { configuration in
+      let output = try convert(text, configuration: configuration)
+      return PreviewResult(configuration: configuration, text: output)
+    }
+  }
+
   // ChineseConverter is immutable and thread-safe. Only its construction and
-  // this cache need a lock. The app offers fourteen official configurations.
+  // this cache need a lock.
   private final class ConverterCache: @unchecked Sendable {
     private let lock = NSLock()
     private var converters: [String: ChineseConverter] = [:]

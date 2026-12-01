@@ -8,6 +8,7 @@ import OpenCC
       appDefaults.defaults.removePersistentDomain(forName: coreSuite)
       UserDefaults.standard.removeObject(forKey: UserDefaultsKeys.lastVersionPromptedForReview.rawValue)
     }
+    try await checkConfigurationPreview()
     try await checkStreamingPump()
     try await checkMobileFileJobs()
     try await checkMobileCoordinator()
@@ -318,4 +319,41 @@ import OpenCC
       }
     }
   }
+}
+
+private func checkConfigurationPreview() async throws {
+  let service = ChineseConversionService.shared
+  let sample = "鼠标裏面・舊字體 e\u{301} 🧑🏽‍💻\0\r\n"
+  let padding = ChineseConversionService.previewByteLimit - sample.utf8.count
+  let input = sample + String(repeating: "a", count: padding)
+  let rows = try await service.preview(input)
+  precondition(rows.map(\.configuration) == ChineseConverter.Configuration.allCases)
+  for row in rows {
+    let expected = try await service.convert(input, configuration: row.configuration)
+    precondition(row.text.utf8.elementsEqual(expected.utf8))
+  }
+  do {
+    _ = try await service.preview(input + "a")
+    preconditionFailure("An oversized preview must be rejected as a whole")
+  } catch ChineseConversionService.PreviewError.inputTooLarge {}
+  let longDraft = input + sample
+  let suffixRange = NSRange(location: input.utf16.count, length: sample.utf16.count)
+  let selected = try await service.preview(longDraft, selection: suffixRange)
+  for row in selected {
+    let expected = try await service.convert(sample, configuration: row.configuration)
+    precondition(row.text.utf8.elementsEqual(expected.utf8))
+  }
+  do {
+    _ = try await service.preview(longDraft, selection: NSRange(location: 0, length: 0))
+    preconditionFailure("A caret compares the whole draft")
+  } catch ChineseConversionService.PreviewError.inputTooLarge {}
+  let cancelled = Task {
+    withUnsafeCurrentTask { $0?.cancel() }
+    return try await service.preview(sample)
+  }
+  do {
+    _ = try await cancelled.value
+    preconditionFailure("A cancelled preview must not return rows")
+  } catch is CancellationError {}
+  print("PASS: all preview rows match individual conversions at 16 KiB, including NUL and Unicode; over-limit and cancelled previews return no rows")
 }
