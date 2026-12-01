@@ -13,6 +13,8 @@
 | 20 MiB 原文 | `9c209f13a67a06ef501b60a06d918fd8b4a5f2cda94cbbda943fb664c50cc290` |
 | 中断前已有目标 | `cce5d3bf234e712abb2a75eec09e7b40b17441749c6d8dcadee1034c65409a21` |
 | 按已知繁体片段构造的完整预期结果 | `c97e9078f30fc83df35df41d3f9657d345e227ae8746fa466ff4c5f36517a5b0` |
+| 客体断电前和首次重启使用的探针 | `4f9ab8826044ff434b43984c92d438cf0da825ddab4b4f20dd30e27ee8352061` |
+| 含 `after-reboot` 模式的客体重试探针 | `078edeea74c8e31d62da9b06152664ed72843b73fa6a61b47e5c6abb00ef5516` |
 
 ## 复验方法与边界
 
@@ -21,4 +23,4 @@
 - **主机对照通过。** 原有 `normal` 模式仍严格要求临时文件存在。重新运行 [单进程强退检查](../../../scripts/probe-streaming-force-kill.py)，转换中与提交前两个用例均通过。另在独立测试目录保留恢复记录、令临时文件缺失，运行 `after-reboot` 后完整输出符合预期哈希，恢复记录数为零。
 - **客体重试待核实。** 首次重启保留了旧目标和恢复记录。为装载更新后的只读测试盘，同一副本随后正常关机并再启动一次。须在原测试目录运行 `CC217Retry/Test.command`，核对原文、旧目标、重试后的完整输出及终端标记 `CC217 RETRY VERIFIED`。
 
-该实验覆盖虚拟机在提交前非正常停机。未对实体硬盘断电，未模拟磁盘控制器写缓存丢失或正在 rename 的瞬间，也未检查签名 App 的提示界面。本机原始记录位于 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/217-vm-power-loss-20261201/`。
+该实验覆盖虚拟机在提交前非正常停机。探针写入临时目录路径后没有单独执行 fsync；如重跑时路径记录丢失，须将路径比对记为无法验证。未测量进入钩子到停机的时长，未对实体硬盘断电，未模拟磁盘控制器写缓存丢失或正在 rename 的瞬间，也未检查签名 App 的提示界面。本机原始记录位于 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/217-vm-power-loss-20261201/`。
