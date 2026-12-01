@@ -1,35 +1,35 @@
 # OpenCC 支持与后续功能路线图
 
-## 版本排期（2026-11-28）
+## [v2.4 版本排期](https://github.com/gewill/OpenCCman/milestone/4)（2026-12-01）
 
-13 项按版本先后和版本内列出顺序推进。里程碑记录目标范围；涉及产品决策、引擎或容量验证的条目按所列条件交付，发版日期另定。
+以下 13 项统一归入 v2.4，按下列顺序和依赖推进。涉及产品决策、引擎或容量验证的条目仍按各自条件交付，发版日期另定。
 
-### [v2.4](https://github.com/gewill/OpenCCman/milestone/4) 来源与目标转换
+### 来源与目标转换
 
 - [#305](https://github.com/gewill/OpenCCman/issues/305) 交付简体、OpenCC 繁体、台湾、香港之间的 14 个官方配置。#345 已合入；重点验收从 2.3 升级、旧预设映射及 s2twp 迁移提示。
 
-### [v2.5](https://github.com/gewill/OpenCCman/milestone/5) 系统入口与文件可靠性
+### 系统入口与文件可靠性
 
 - [#308](https://github.com/gewill/OpenCCman/issues/308) #26 关闭且 #305 配置稳定后，将新配置接入 Shortcuts；验证旧快捷指令仍能运行、输出与编辑器一致。
 - [#22](https://github.com/gewill/OpenCCman/issues/22) 实测 TextEdit 及第二宿主的大文本 Services 等待、超时与输出正确性，交付容量边界决定和必要的文件转换引导。
 - [#217](https://github.com/gewill/OpenCCman/issues/217) 验证 Mac 强退、卷断连、文件提供方和可模拟的断电场景；处理或明确记录临时文件残留及恢复限制。
 
-### [v2.6](https://github.com/gewill/OpenCCman/milestone/6) 选择合适的转换配置
+### 选择合适的转换配置
 
 - [#309](https://github.com/gewill/OpenCCman/issues/309) 基于 #305 对同一段原文预览多配置结果并可选用配置；落实付费归属、输入长度与取消行为。
 - [#306](https://github.com/gewill/OpenCCman/issues/306) 基于 #302、#305，先确认日文字形属于产品范围；通过后交付 t2jp／jp2t 字形转换，否则记录决策。
 
-### [v2.7](https://github.com/gewill/OpenCCman/milestone/7) 结果校对与本地历史
+### 结果校对与本地历史
 
 - [#307](https://github.com/gewill/OpenCCman/issues/307) 复用 #27 转换快照，待正式上游候选 API 同步并由 fork 导出后，交付候选字标注、改选及纯文本导出。
 - [#28](https://github.com/gewill/OpenCCman/issues/28) 依赖 #27；确认用户需求、保留期限与容量后，交付默认关闭的本地历史，支持主动启用、恢复、逐项删除和清空。
 
-### [v2.8](https://github.com/gewill/OpenCCman/milestone/8) 大文件容量扩展
+### 大文件容量扩展
 
 - [#268](https://github.com/gewill/OpenCCman/issues/268) 先完成 #260 的 100 MiB 验收，再用低内存 iPhone 和 iPad 签名包验证逐任务确认与最高 1 GiB 的实验路径；根据实测决定是否开放。
 - [#269](https://github.com/gewill/OpenCCman/issues/269) 同样先完成 #260，结合 #217 的 Mac 中断证据，独立测试 2／4／8 GiB，交付有限上限决定与逐任务确认。测试阶梯不构成容量承诺。
 
-### [v2.9](https://github.com/gewill/OpenCCman/milestone/9) 图片输入与词库评估
+### 图片输入与词库评估
 
 - [#30](https://github.com/gewill/OpenCCman/issues/30) 用公开混排截图验证识别质量、隐私与资源消耗；达标后交付图片取字、人工校对、转换流程。
 - [#31](https://github.com/gewill/OpenCCman/issues/31) 以真实术语样本验证自定义词典与术语保护的优先级、冲突和引擎接口，交付可审阅方案及是否实施的结论。
