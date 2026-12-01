@@ -5,7 +5,7 @@
 - macOS 27.2.1，英文，默认缩放。从系统打开面板选择已有简体商店截图，识别出的结果段落把「裏」读作「裹」。在校对框改成「鼠标里面的硅二极管。」后点击 Use as Source，工作区原文完全相同，结果为空。点击 Convert 得到「鼠標裏面的硅二極管。」。再次打开校对框、输入其他文字并取消，原文和已转换的结果均保留。
 - iPhone 17 模拟器，iOS 27.0，402 × 874，英文。从 On My iPhone 选取同一张 PNG；识别的简体段落与测试稿吻合，繁体段落开头被读作「昆標裹面」。点击 Use as Source 后，工作区收到含该误识别的完整文本，结果框为空。手动转换后简体段落变为「鼠標裏面的硅二極管壞了，導致光標分辨率降低。」。切到 XXXL 后重新打开校对面板，检查按钮与提示可读，点 Cancel 返回。恢复原字号并关闭本次启动的模拟器。
 - `bash scripts/check-image-text.sh` 实际调用 App 识别器，检查项目公开截图、空白 PNG、损坏数据与已取消任务。工程、本地化、控件尺寸和编辑器定向检查通过。macOS 双架构与 arm64 iOS Simulator 构建通过。
-- JPEG、HEIC、最低系统、iPad、真机资源占用、签名包和 VoiceOver 体验尚未验收。本轮设备界面只验证 PNG。图片识别耗时与 OCR 用字取决于设备和系统模型。
+- 这一轮设备界面只验证了 PNG。后续 HEIC 和 iPad JPEG 点验见下文。最低系统、真机资源占用、签名包和 VoiceOver 体验仍待验收。图片识别耗时与 OCR 用字取决于设备和系统模型。
 
 ### HEIC 方向与多图容器对照（macOS，2026-12-01）
 
@@ -31,3 +31,17 @@ PASS: recognized screenshot text, rejected blank and corrupt images, discarded c
 ```
 
 系统选择器、正反对照日志和独立 OpenCC 输出的本机记录在 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/30-ocr-20261201/iphone-heic-xyAnRO/`。测试后已移除复制进模拟器的两份样本并关闭模拟器。实体 iPhone、最低系统、签名包的 HEIC 流程仍待验收。
+
+### iPad 的 JPEG 导入、校对与转换（2026-12-01）
+
+使用 Xcode 27.2（27B52），从 `59ed0da` 构建 Debug 2.4（30），安装到新建的 iPad Pro 11 英寸（M4）模拟器，iPadOS 18.6（22G86），英文界面。隔离包标识为 `org.gewill.OpenCCman.OCR30iPadQA`。以下命令使用项目已公开的简体工作区截图生成输入：
+
+```sh
+sips -s format jpeg -s formatOptions 85 docs/release/store-assets-2.0-20260926/ios/zh-Hans/01-workspace.png --out "$TMPDIR/OpenCCman30-iPad.jpg"
+```
+
+1. 在工作区点 Text from Image → Choose Image，在系统选择器的 On My iPad 选取该 JPEG（1320 × 2868，SHA-256 为 `2a4b731aec672d00653dc86cd0a202f9d7836a24afb84cc2455f1568ed26efa6`）。校对框里，简体样例的「分辨率」被识别为「分辦率」；繁体样例句与原图逐字一致。
+2. 在校对框用屏幕键盘把「蛋 转换设置」改为「转换设置」，保留其他识别文本。点 Use as Source，工作区原文与校对后的完整文本逐字节相同，此时结果框为空。
+3. 点工作区 Convert，以独立 OpenCC 1.4.2 的 `s2t` 转换同一份校对后的原文。读回的完整结果与对照均为 304 个 UTF-8 字节，SHA-256 为 `bff725e675bb7c20daf223283c2acb8bfeccb05ce5ef4814299fd180d230b33c`。「分辦率」保留在输出中，能追溯到转换前的识别文本。
+
+本机证据位于 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/30-ipad-jpeg-20261201/`，包括选择器画面和校对前后、工作区原文及结果的完整读数。此样例覆盖模拟器上的 JPEG 文件入口。实体 iPad 的识别质量和资源占用、最低系统与分发签名包仍待验收。
