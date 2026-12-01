@@ -32,7 +32,7 @@
 ### 图片输入与词库评估
 
 - [#30](https://github.com/gewill/OpenCCman/issues/30) 用公开混排截图验证识别质量、隐私与资源消耗；达标后交付图片取字、人工校对、转换流程。
-- [#31](https://github.com/gewill/OpenCCman/issues/31) 以真实术语样本验证自定义词典与术语保护的优先级、冲突和引擎接口，交付可审阅方案及是否实施的结论。
+- [#31](https://github.com/gewill/OpenCCman/issues/31) 已用公开名称与专业术语核对词条优先级、独立版本和并发转换。v2.4 暂缓开放编辑／导入，跨阶段的原文保护仍需独立处理。[样本、复验与后续条件](validation/issue-31-terminology/README.md)
 - [#310](https://github.com/gewill/OpenCCman/issues/310) 分别评估 jieba、CNGov、分词诊断、地区字形与实验配置；逐项记录采用、暂缓或放弃的依据，采用项另行拆分。
 
 ### #310 可选配置与诊断能力评估（2026-12-01）
