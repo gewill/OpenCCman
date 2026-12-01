@@ -4,7 +4,7 @@ import SwiftUIRouter
 
 struct RootView: View {
   @EnvironmentObject private var navigator: Navigator
-  @StateObject private var viewModel = HomeViewModel()
+  @StateObject private var viewModel = HomeViewModel(history: .shared)
   @EnvironmentObject private var whatsNew: WhatsNewCoordinator
   @EnvironmentObject private var launchTransition: LaunchTransitionCoordinator
   @Environment(\.scenePhase) private var scenePhase
@@ -137,6 +137,7 @@ struct RootView: View {
           }
         }
       #endif
+      ConversionHistory.shared.refresh()
       isVisible = true
       presentWhatsNewIfReady()
     }
@@ -148,7 +149,10 @@ struct RootView: View {
       presentWhatsNewIfReady()
     }
     .onChange(of: whatsNew.owner) { _ in presentWhatsNewIfReady() }
-    .onChange(of: scenePhase) { startLaunchTransitionIfReady(active: $0 == .active) }
+    .onChange(of: scenePhase) { phase in
+      if phase == .active { ConversionHistory.shared.refresh() }
+      startLaunchTransitionIfReady(active: phase == .active)
+    }
     .onChange(of: whatsNewWindow.manualRequest) { _ in presentWhatsNewIfReady() }
     .onDisappear {
       isVisible = false
@@ -334,6 +338,8 @@ private struct RootRoutes: View {
       Route("home") {
         HomeScene()
       }
+
+      Route("history") { ConversionHistoryScene() }
 
       Route("help") {
         HelpScene()

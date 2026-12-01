@@ -217,7 +217,11 @@ class HomeViewModel: ObservableObject {
 
   // MARK: - life cycle
 
-  init() {
+  private let history: ConversionHistory?
+  @Published var historyNotice: String?
+
+  init(history: ConversionHistory? = nil) {
+    self.history = history
     $conversion.dropFirst()
       .removeDuplicates()
       .sink { $0.save() }
@@ -373,6 +377,7 @@ class HomeViewModel: ObservableObject {
       }
     #endif
 
+    let historyConsent = history?.consent
     let currentInput = inputText
     let currentConfiguration = configuration
     let filename = TextFileService.ImportedText(text: "", sourceFilename: sourceFilename).exportFilename
@@ -402,7 +407,9 @@ class HomeViewModel: ObservableObject {
         self.resultConfiguration = currentConfiguration
         self.resultText = result
         self.exportSnapshot = ExportSnapshot(text: result, filename: filename)
-        self.diffSnapshot = ConversionDiffSnapshot(source: currentInput, result: result, configuration: currentConfiguration)
+        let snapshot = ConversionDiffSnapshot(source: currentInput, result: result, configuration: currentConfiguration)
+        self.diffSnapshot = snapshot
+        self.history?.record(snapshot, consent: historyConsent) { [weak self] key in self?.historyNotice = key }
         self.calculateDiff()
         reservation.commit()
         self.reservation = nil
@@ -443,6 +450,16 @@ class HomeViewModel: ObservableObject {
     self.sourceFilename = sourceFilename
     resultText = ""
     exportSnapshot = nil
+  }
+
+  func restoreHistory(source: String, result: String, configuration: ConversionConfiguration) {
+    replaceSource(source)
+    conversion = configuration
+    resultConfiguration = configuration
+    resultText = result
+    exportSnapshot = ExportSnapshot(text: result, filename: "OpenCCman-converted.txt")
+    diffSnapshot = ConversionDiffSnapshot(source: source, result: result, configuration: configuration)
+    calculateDiff()
   }
 
   func clearSource() {

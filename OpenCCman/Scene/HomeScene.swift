@@ -25,6 +25,14 @@ struct HomeScene: View {
       #endif
     }
     .frame(minWidth: 300)
+    .safeAreaInset(edge: .bottom) {
+      if let notice = viewModel.historyNotice {
+        HStack {
+          Text(notice.localizedStringKey).appFont(.caption)
+          Button("Done") { viewModel.historyNotice = nil }
+        }.padding(8)
+      }
+    }
     #if os(iOS)
     .safeAreaInset(edge: .bottom) {
       if MobileFileRuntime.isEnabled, mobileFile.presentationOwner == nil,

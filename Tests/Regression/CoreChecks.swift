@@ -211,6 +211,7 @@ import OpenCC
     precondition(coreQuotaCount == 12)
     print("PASS: preview and configuration selection remain free at the daily limit; only an eligible workspace conversion consumes a use")
     print("PASS: model release, repeated taps, single publication, cancellation/replacement, empty input and quota guard")
+    try await ConversionHistoryChecks.run()
     try await checkPresetsAndFiles()
     try await checkProviders()
     try await checkStreamingFiles()

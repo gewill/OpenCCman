@@ -120,6 +120,7 @@ struct WorkspaceSurface: View {
             Label("workspace_settings_sidebar", systemImage: "sidebar.left")
           }
           Divider()
+          Button { navigator.navigate("/history") } label: { Label("history_title", systemImage: "clock") }
           Button { navigator.navigate("/help") } label: { Label("Help", systemImage: "questionmark.circle") }
           Button { navigator.navigate("/pro") } label: { Label("Pro", systemImage: "star") }
             .keyboardShortcut("p")
@@ -153,6 +154,7 @@ struct WorkspaceSurface: View {
     .toolbar {
       ToolbarItem {
         Menu {
+          Button("history_title") { navigator.navigate("/history") }
           Button("Help") { navigator.navigate("/help") }
           Button("Pro") { navigator.navigate("/pro") }
           Button("Settings") { navigator.navigate("/settings") }
