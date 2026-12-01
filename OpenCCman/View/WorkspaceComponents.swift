@@ -93,6 +93,11 @@ struct ConversionInspector: View {
                   selected: $viewModel.conversion.phrases,
                   label: { $0.title(for: viewModel.conversion.phraseRegion ?? .taiwan) })
         .disabled(!viewModel.conversion.offersPhrases)
+      if viewModel.conversion.source == .kyujitai || viewModel.conversion.source == .shinjitai {
+        Text("conversion_kanji_explanation")
+          .appFont(.subheadline)
+          .foregroundColor(.secondary)
+      }
       if showsConfigurationName {
         Text(String(format: "conversion_configuration_name".localized(in: locale), viewModel.conversion.official.rawValue))
           .appFont(.subheadline)

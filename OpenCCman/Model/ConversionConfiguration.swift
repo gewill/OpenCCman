@@ -23,7 +23,8 @@ struct ConversionConfiguration: Equatable, Sendable {
     case (.simplified, .openCC), (.simplified, .taiwan), (.simplified, .hongKong),
          (.openCC, .simplified), (.openCC, .taiwan), (.openCC, .hongKong),
          (.taiwan, .simplified), (.taiwan, .openCC),
-         (.hongKong, .simplified), (.hongKong, .openCC):
+         (.hongKong, .simplified), (.hongKong, .openCC),
+         (.kyujitai, .shinjitai), (.shinjitai, .kyujitai):
       return true
     default:
       return false
@@ -32,7 +33,12 @@ struct ConversionConfiguration: Equatable, Sendable {
 
   /// The target used when a new source makes the current target invalid.
   static func defaultTarget(for source: Standard) -> Standard {
-    source == .simplified ? .openCC : .simplified
+    switch source {
+    case .simplified: return .openCC
+    case .kyujitai: return .shinjitai
+    case .shinjitai: return .kyujitai
+    default: return .simplified
+    }
   }
 
   /// A new source keeps a target it can convert to, and otherwise takes the default.
@@ -72,12 +78,13 @@ struct ConversionConfiguration: Equatable, Sendable {
     case (.taiwan, .openCC): return .tw2t
     case (.hongKong, .simplified): return converts ? .hk2sp : .hk2s
     case (.hongKong, .openCC): return .hk2t
+    case (.kyujitai, .shinjitai): return .t2jp
+    case (.shinjitai, .kyujitai): return .jp2t
     default: return .s2t // Simplified → OpenCC; `init` and `select` never keep an invalid pair.
     }
   }
 
-  /// The choice that produces an official configuration, for configurations the
-  /// app offers (not the Japanese ones).
+  /// The source and target for each official configuration.
   init?(official: ChineseConverter.Configuration) {
     switch official {
     case .s2t: self.init(source: .simplified, target: .openCC)
@@ -94,7 +101,8 @@ struct ConversionConfiguration: Equatable, Sendable {
     case .hk2s: self.init(source: .hongKong, target: .simplified)
     case .hk2sp: self.init(source: .hongKong, target: .simplified, phrases: .taiwan)
     case .hk2t: self.init(source: .hongKong, target: .openCC)
-    case .t2jp, .jp2t: return nil
+    case .t2jp: self.init(source: .kyujitai, target: .shinjitai)
+    case .jp2t: self.init(source: .shinjitai, target: .kyujitai)
     }
   }
 
@@ -115,6 +123,8 @@ struct ConversionConfiguration: Equatable, Sendable {
     case openCC = "t"
     case taiwan = "tw"
     case hongKong = "hk"
+    case kyujitai
+    case shinjitai
     var id: Self { self }
 
     /// The localization key shown for this standard.
@@ -124,6 +134,8 @@ struct ConversionConfiguration: Equatable, Sendable {
       case .openCC: return "standard_opencc_traditional"
       case .taiwan: return "standard_taiwan"
       case .hongKong: return "standard_hong_kong"
+      case .kyujitai: return "standard_kyujitai"
+      case .shinjitai: return "standard_shinjitai"
       }
     }
   }
