@@ -76,3 +76,11 @@ paste = "".join(line + "  \r\n" for line in ["簡體中文 軟件", "第二行 �
 | 向同一进程发送 SIGCONT 后重新调用 | 0.759 秒 | 成功，逐字节匹配同一期望输出 |
 
 暂停期间，调用方在 30.208 秒读到系统提示，说明提供者没有响应并建议重新打开 App；标准错误同时报告未及时返回剪贴板数据。该单次故障注入验证了系统超时返回、失败返回时的原稿及恢复后的新请求。自然负载触发超时的文稿大小、TextEdit／Xcode 的超时交互及文件落盘另待验收，容量决定沿用前文。各次调用的元数据、系统提示和完整哈希见[实测记录](timeout-samples.json)。本机测试驱动与原始日志在 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/22-hosts-20261128/timeout-control-WhGpUw/repeat/`。验收后已退出隔离进程并撤销该服务的注册。
+
+### TextEdit 菜单超时与原稿恢复
+
+在上述 12 月 1 日的同机环境，用独立 TextEdit 进程打开同一份 10 MiB 测试文件；每次操作核对进程 PID 和文稿的文件 URL。先退出无关 OpenCCman QA 实例，只启动并注册上述隔离服务提供者。核对全文选区为 3,700,872 个 UTF-16 单元，暂停提供者，从 TextEdit 的「服务」菜单选择专用转换项。
+
+- TextEdit 显示系统弹窗，说明服务提供者没有响应，可重新打开应用。确认弹窗后，直接读取编辑器全文，并在发出保存操作后读取磁盘文件，两者均与原始 10,485,760 字节相同。此处没有单独测量弹窗出现时间。
+- 恢复提供者，在同一文稿重新执行相同菜单项。完整编辑器内容与独立 OpenCC s2t 输出逐字节相同。首次发出保存操作后，磁盘上仍是原稿；采样显示 TextEdit 主线程正在跟踪菜单。收起菜单并关闭该测试文稿后，再读磁盘文件，完整内容与独立输出相同，SHA-256 为 `826492f1a43b5be6738de99a8d6bb4c2863ce1f28651c68c62b3293c68d58d86`。以这次落盘读回为准。
+- 本机记录位于 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/22-hosts-20261128/timeout-control-WhGpUw/textedit-KUVSOh/`，含运行日志、编辑器读回、最终文件及 result.json。结束时已退出隔离提供者并撤销其服务注册。本轮仅验证 TextEdit；Xcode 的超时交互和保存仍待点验。
