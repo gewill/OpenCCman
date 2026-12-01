@@ -322,6 +322,19 @@ import OpenCC
 }
 
 private func checkConfigurationPreview() async throws {
+  for preference in ConversionConfiguration.Region.allCases {
+    for official in ChineseConverter.Configuration.allCases {
+      let choice = ConversionConfiguration(official: official)!
+      var current = ConversionConfiguration(source: .simplified, target: .taiwan, phrases: preference)
+      current.applyPreview(choice)
+      precondition(current.official == official)
+      let expectedPreference = choice.offersPhrases ? choice.phrases : preference
+      precondition(current.phrases == expectedPreference, "Preview must preserve an unavailable phrase preference")
+      current.select(source: .simplified)
+      current.target = .taiwan
+      precondition(current.official == (expectedPreference == .taiwan ? .s2twp : .s2tw))
+    }
+  }
   let service = ChineseConversionService.shared
   let sample = "鼠标裏面・舊字體 e\u{301} 🧑🏽‍💻\0\r\n"
   let padding = ChineseConversionService.previewByteLimit - sample.utf8.count

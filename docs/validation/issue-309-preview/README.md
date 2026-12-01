@@ -23,7 +23,7 @@
 
 ## iPhone 模拟器点验
 
-iPhone 17 模拟器（iOS 27.0），英文，默认字号。使用内置示例，预览的台湾标准配置显示「鼠標裡面的硅二極管壞了，導致光標分辨率降低。」。选用该行后摘要切换至台湾标准，原文完整，结果框仍为空；点击转换后整篇输出与该行一致。改用系统 XXXL 后重新打开预览，确认结果与选用按钮可读，点击 Done 返回仍保留台湾标准。已恢复原字号并关闭本次启动的模拟器。iPhone 原生选区、iPad 窄窗、真机及 VoiceOver 体验尚未验证。
+iPhone 17 模拟器（iOS 27.0），英文，默认字号。使用内置示例，预览的台湾标准配置显示「鼠標裡面的硅二極管壞了，導致光標分辨率降低。」。选用该行后摘要切换至台湾标准，原文完整，结果框仍为空；点击转换后整篇输出与该行一致。改用系统 XXXL 后重新打开预览，确认结果与选用按钮可读，点击 Done 返回仍保留台湾标准。已恢复原字号并关闭本次启动的模拟器。iPad 窄窗、真机及 VoiceOver 体验尚未验证。
 
 ## iPad 原生选区点验
 
@@ -34,3 +34,8 @@ iPhone 17 模拟器（iOS 27.0），英文，默认字号。使用内置示例�
 3. 再点工作区转换，结果变为「滑鼠裡面的矽二極體壞了，導致游標解析度降低。」。测试后关闭模拟器。
 
 本机原始画面及控件记录位于 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/309-preview-20261201/`，其中 `ipad-word-selected.png` 与 `ipad-word-idiom.png` 分别记录原生选区与片段预览，`ipad-idiom-final-verified.json` 记录最终正文。
+
+
+## iPhone 超限文稿中的短选区
+
+在提交 `9ad5652` 上，按 [CI 构建参数](../../CI.md) 构建 Debug 隔离包，额外传入 `'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) CONFIGURATION_PREVIEW_QA'` 及 `OPENCCMAN_BUNDLE_ID=org.gewill.OpenCCman.Preview309MobileQA`。iPhone 17 模拟器（iOS 27.0）通过文件选择器导入 16,385 字节的 UTF-8 文稿。预览全文时出现 16 KiB 上限提示，列表中没有配置行。返回同一稿件，在原生编辑器中用键盘选中开头的「鼠标」，重新预览后台湾标准行显示「鼠標」。原始控件记录见本机证据目录的 `limit-error.json` 和 `limit-range-ready.json`。

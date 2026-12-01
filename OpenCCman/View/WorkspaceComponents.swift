@@ -149,7 +149,7 @@ private struct ConfigurationPreviewSheet: View {
                   Text(verbatim: row.text).appFont(.body).textSelection(.enabled)
                   Button("configuration_preview_use") {
                     guard viewModel.sourceRevision == request.revision else { dismiss(); return }
-                    viewModel.conversion = choice
+                    viewModel.conversion.applyPreview(choice)
                     dismiss()
                   }
                   .appNeumorphicButtonStyle(Capsule())
