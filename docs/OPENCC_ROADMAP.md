@@ -35,6 +35,27 @@
 - [#31](https://github.com/gewill/OpenCCman/issues/31) 以真实术语样本验证自定义词典与术语保护的优先级、冲突和引擎接口，交付可审阅方案及是否实施的结论。
 - [#310](https://github.com/gewill/OpenCCman/issues/310) 分别评估 jieba、CNGov、分词诊断、地区字形与实验配置；逐项记录采用、暂缓或放弃的依据，采用项另行拆分。
 
+### #310 可选配置与诊断能力评估（2026-12-01）
+
+v2.4 继续提供当前 16 个官方配置。以下五项的本版交付是评估结论，均无待拆分的实现任务。核对基线为 App `7fb3a3c`、[SwiftyOpenCC 锁定版本](https://github.com/gewill/SwiftyOpenCC/tree/f5ba852583e1fce34889da71f21a644359abe398) 和 [OpenCC 1.4.2 正式版](https://github.com/BYVoid/OpenCC/releases/tag/ver.1.4.2)。
+
+| 项目 | v2.4 决定与重新评估条件 |
+| --- | --- |
+| F1　jieba 分词 | 暂缓。1.4.2 的 CMake 构建共享插件，加载器按类型寻找动态库。现有 Swift 包未提供该配置。静态集成需要在 fork 中接入插件工厂及资源，并证明整篇转换与跨块流式转换一致。取得能体现分词收益的需求样本后，再做签名 iOS 原型与低内存机型测试。见 [插件构建](https://github.com/BYVoid/OpenCC/blob/ver.1.4.2/plugins/jieba/CMakeLists.txt) 与 [加载器](https://github.com/BYVoid/OpenCC/blob/ver.1.4.2/src/PluginSegmentation.cpp)。 |
+| F2　CNGov 规范繁体 | 本版不纳入。这是独立维护的词表。仓库标示 Apache-2.0，2026-11-30 仍有词表修正。Web 端的四项选择包括保留简体与 jieba 的组合。出现明确使用场景后，再核对拟随包交付的每份词表来源、署名及升级方式。[词表与维护提交](https://github.com/TerryTian-tech/OpenCC-Traditional-Chinese-characters-according-to-Chinese-government-standards/tree/a862a2d608bfad0266bcb49516a7078cdb7b9d9e/t2gov) · [仓库许可证](https://github.com/TerryTian-tech/OpenCC-Traditional-Chinese-characters-according-to-Chinese-government-standards/blob/a862a2d608bfad0266bcb49516a7078cdb7b9d9e/LICENSE) · [Web 配置](https://opencc.js.org/) |
+| F3　分词和各阶段输出 | 保留作维护诊断。1.4.2 的 C++ `Inspect` 与 CLI 可读取阶段结果；锁定 fork 的 C 桥及 Swift 公共接口未导出该结果。复现词组差异时可直接用 CLI，待有应用内诊断需求再设计桥接。[检查结果结构](https://github.com/BYVoid/OpenCC/blob/ver.1.4.2/src/ConversionInspection.hpp) · [fork 的 C 接口](https://github.com/gewill/SwiftyOpenCC/blob/f5ba852583e1fce34889da71f21a644359abe398/Sources/copencc/include/header.h) |
+| F4　地区字形对照 | 本版不做。此功能依赖指定地区字体显示同一字形，解决的是字形观察；当前编辑器以可复制、可导出的文本为交付物。若有校对者需要分辨同一编码在不同字体中的写法，再独立评估字体可用性及体积。[Web 字形对照](https://opencc.js.org/glyphs) |
+| F5　小篆配置 | 等上游正式发行后再评估。核对时最新正式版 1.4.2 的配置目录不含小篆，开发分支已出现 `s2seal`、`t2seal` 和 `seal2t`。正式发行、fork 同步后，还需核对输入输出和字体覆盖。[正式配置目录](https://github.com/BYVoid/OpenCC/tree/ver.1.4.2/data/config) · [开发分支快照](https://github.com/BYVoid/OpenCC/tree/1a06fa49541db0e24bebd6a314e4500957b28ad2/data/config) |
+
+**F1、F3 的本机对照。** Apple M4 Pro、macOS 27.2.1、Homebrew OpenCC 1.4.2。以 UTF-8 写入「鼠标里面的软件和打印机，网络连接不好。」，不加末尾换行。对每种配置依次运行三次 `/usr/bin/time -l opencc -c <配置>.json -i input.txt -o output.txt`，每次启动新进程。两者的输出均为「滑鼠裡面的軟體和印表機，網路連線不好。」。
+
+| 配置 | 三次进程总耗时（秒） | 三次最大常驻内存范围 |
+| --- | --- | --- |
+| s2twp | 0.05、0.04、0.04 | 43.7–43.8 MiB |
+| s2twp_jieba | 3.49、0.30、0.32 | 242.8–243.8 MiB |
+
+此样本仅反映桌面 CLI 进程开销，首次 jieba 耗时偏高的原因未测。该配置引用的合并词典与 HMM 模型合计 7,983,070 字节；App 安装包实际增量、iOS 静态链接、签名、移动端内存及流式一致性均未验证。用同一输入执行 `opencc --inspect -c s2twp.json -i input.txt`，返回两项 `pipelineStages`，最终 `output` 与普通转换一致。
+
 ## 规划依据（2026-10-31 原始调研）
 
 以下为排期前的技术调研与当时的待决策事项。当前版本归属以上方里程碑为准。
