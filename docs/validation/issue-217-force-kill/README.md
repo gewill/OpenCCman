@@ -58,3 +58,5 @@ this app's files or provide persistent access across volumes; that is not
 implemented by this probe.
 
 [2026-12-01 源卷和目标卷分别卸载的实测](volume-detach-20261201.md)。
+
+[2026-12-01 iCloud 占位文件读取、取消与真实小说容量对照](icloud-placeholder-20261201.md)。
