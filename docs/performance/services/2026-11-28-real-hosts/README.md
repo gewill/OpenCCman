@@ -83,8 +83,8 @@ paste = "".join(line + "  \r\n" for line in ["簡體中文 軟件", "第二行 �
 
 - TextEdit 显示系统弹窗，说明服务提供者没有响应，可重新打开应用。确认弹窗后，直接读取编辑器全文，并在发出保存操作后读取磁盘文件，两者均与原始 10,485,760 字节相同。此处没有单独测量弹窗出现时间。
 - 恢复提供者，在同一文稿重新执行相同菜单项。完整编辑器内容与独立 OpenCC s2t 输出逐字节相同。首次发出保存操作后，磁盘上仍是原稿；采样显示 TextEdit 主线程正在跟踪菜单。收起菜单并关闭该测试文稿后，再读磁盘文件，完整内容与独立输出相同，SHA-256 为 `826492f1a43b5be6738de99a8d6bb4c2863ce1f28651c68c62b3293c68d58d86`。以这次落盘读回为准。
-- 本机记录位于 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/22-hosts-20261128/timeout-control-WhGpUw/textedit-KUVSOh/`，含运行日志、编辑器读回、最终文件及 result.json。结束时已退出隔离提供者并撤销其服务注册。本轮仅验证 TextEdit；Xcode 的超时交互和保存仍待点验。
+- 本机记录位于 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/22-hosts-20261128/timeout-control-WhGpUw/textedit-KUVSOh/`，含运行日志、编辑器读回、最终文件及 result.json。结束时已退出隔离提供者并撤销其服务注册。这次点验覆盖 TextEdit。后续的 [Xcode 超时、恢复和保存实测](late-reply.md#xcode-独立文稿)使用 LF 合成稿。
 
 ### 超时返回后，服务还能否写回
 
-12 月 2 日在 AppKit 调用程序中保留失败请求的专用剪贴板。超时返回时仍读到原文，恢复提供者后又从同一个剪贴板读到了完整转换结果。复验覆盖了延后重试的对照。宿主文稿需单独读回确认。[采样与复验步骤](late-reply.md)
+12 月 2 日在 AppKit 调用程序中保留失败请求的专用剪贴板。超时返回时仍读到原文，恢复提供者后又从同一个剪贴板读到了完整转换结果。延后重试时也观察到了这一现象。同机另用 Xcode 的真实菜单采样，在前述观察时段内编辑器和磁盘都保留原稿。主动重试后实存文件与预期逐字节相同。[采样与复验步骤](late-reply.md)
