@@ -21,6 +21,6 @@
 重启前在客体运行 `StreamingForceKillProbe before-commit <测试目录>`，以钩子写入的标记确认中断时点。重启后的 `after-reboot` 模式要求有且仅有一条恢复记录，记录指向之前报告的临时目录。它检查确认恢复记录前后临时文件的存在状态一致，然后重新转换，并检查恢复记录已清除。客体脚本以独立构造的预期 SHA-256 校验完整输出。
 
 - **主机对照通过。** 原有 `normal` 模式仍严格要求临时文件存在。重新运行 [单进程强退检查](../../../scripts/probe-streaming-force-kill.py)，转换中与提交前两个用例均通过。另在独立测试目录保留恢复记录、令临时文件缺失，运行 `after-reboot` 后完整输出符合预期哈希，恢复记录数为零。
-- **客体重试待核实。** 首次重启保留了旧目标和恢复记录。为装载更新后的只读测试盘，同一副本随后正常关机并再启动一次。须在原测试目录运行 `CC217Retry/Test.command`，核对原文、旧目标、重试后的完整输出及终端标记 `CC217 RETRY VERIFIED`。
+- **客体重试通过（12 月 2 日）。** 首次异常停机并重启后，为装载更新的只读工具盘，同一副本又正常关机并启动了一次。在 Finder 打开 `CC217Retry/Test.command`，复用中断时的原测试目录。脚本先用 `before.sha` 校验原文和旧目标，二者均为 `OK`。探针报告确认恢复记录前临时文件已不存在，随后完成确认、重新转换和恢复记录清零断言。脚本再以 `expected.sha` 校验新目标，得到 `converted.txt: OK` 并打印 `CC217 RETRY VERIFIED`。终端截图保存在本机证据目录的 `review-evidence/guest-retry-terminal.png`。
 
-该实验覆盖虚拟机在提交前非正常停机。探针写入临时目录路径后没有单独执行 fsync；如重跑时路径记录丢失，须将路径比对记为无法验证。未测量进入钩子到停机的时长，未对实体硬盘断电，未模拟磁盘控制器写缓存丢失或正在 rename 的瞬间，也未检查签名 App 的提示界面。本机原始记录位于 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/217-vm-power-loss-20261201/`。
+该实验覆盖虚拟机在提交前非正常停机。探针写入临时目录路径后没有单独执行 fsync；如重跑时路径记录丢失，探针将中止，该次重试不能计为通过。未测量进入钩子到停机的时长，未对实体硬盘断电，未模拟磁盘控制器写缓存丢失或正在 rename 的瞬间，也未检查签名 App 的提示界面。本机原始记录位于 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/217-vm-power-loss-20261201/`。
