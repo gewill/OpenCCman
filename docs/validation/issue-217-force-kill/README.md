@@ -56,3 +56,5 @@ The app currently has no bookmark entitlement or staging journal. Scanning
 arbitrary `TemporaryItems` directories on launch would not safely identify
 this app's files or provide persistent access across volumes; that is not
 implemented by this probe.
+
+[2026-12-01 源卷和目标卷分别卸载的实测](volume-detach-20261201.md)。
