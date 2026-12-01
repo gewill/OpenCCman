@@ -190,11 +190,26 @@ import OpenCC
     model.inputText = ""
     model.translate()
     precondition(!model.isLoading && coreQuotaCount == 2)
-    for _ in 2..<12 { TestNumbersPerDayManager.reserve()!.commit() }
+    model.inputText = "鼠标"
+    model.conversion = ConversionConfiguration(official: .s2t)!
+    let previewRows = try await ChineseConversionService.shared.preview(model.inputText)
+    let choice = ConversionConfiguration(official: .s2twp)!
+    model.conversion.applyPreview(choice)
+    precondition(coreQuotaCount == 2 && model.resultText.isEmpty)
+    model.translate()
+    await waitUntilIdle(model)
+    precondition(coreQuotaCount == 3 && model.resultText == "滑鼠")
+    for _ in 3..<12 { TestNumbersPerDayManager.reserve()!.commit() }
+    let exhaustedRows = try await ChineseConversionService.shared.preview(model.inputText)
+    precondition(exhaustedRows.map(\.text) == previewRows.map(\.text))
+    model.conversion.applyPreview(ConversionConfiguration(official: .s2t)!)
+    precondition(coreQuotaCount == 12 && !model.showingProAlert && model.resultText == "滑鼠")
     model.inputText = "汉"
     model.translate()
     model.translate()
     precondition(model.showingProAlert && !model.isLoading, "A repeated limit action must not hide the alert")
+    precondition(coreQuotaCount == 12)
+    print("PASS: preview and configuration selection remain free at the daily limit; only an eligible workspace conversion consumes a use")
     print("PASS: model release, repeated taps, single publication, cancellation/replacement, empty input and quota guard")
     try await checkPresetsAndFiles()
     try await checkProviders()

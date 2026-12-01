@@ -281,7 +281,6 @@ struct SourcePane: View {
             .appNeumorphicButtonStyle(RoundedRectangle(cornerRadius: 12))
           }
         }
-        #if CONFIGURATION_PREVIEW_QA
         Button {
           previewRequest = ConfigurationPreviewRequest(draft: viewModel.inputText, selection: sourceSelection.range,
                                                        revision: viewModel.sourceRevision)
@@ -290,7 +289,6 @@ struct SourcePane: View {
         }
         .appNeumorphicButtonStyle(RoundedRectangle(cornerRadius: 12))
         .disabled(viewModel.inputText.isEmpty || viewModel.isImporting)
-        #endif
         if let filename = viewModel.sourceFilename {
           Text(filename).appFont(.caption).lineLimit(1).truncationMode(.middle)
         }
