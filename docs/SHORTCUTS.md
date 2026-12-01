@@ -8,9 +8,13 @@ daily homepage conversions.
 
 The action is available on iOS and iPadOS 16 or later and macOS 13 or later.
 OpenCCman itself continues to support iOS and iPadOS 15 and macOS 12; these
-older systems simply do not show the action. The text input must be at most
-10 MiB when encoded as UTF-8. Empty text returns empty text. A larger input
-returns an error; this action does not accept files or perform batch conversion.
+older systems simply do not show the action. Empty text returns empty text.
+The action accepts up to 10 MiB of UTF-8 text once Shortcuts delivers it.
+On macOS 27.2.1, even a 10 MiB test file produced a generic Shortcuts error
+while the system was sending the text to the app. If this happens with a long
+document, open the TXT file in OpenCCman to convert it. The shortcut takes
+text, so read the file as text before passing it to the action. See the
+[Mac boundary test](validation/issue-26-shortcuts/mac-system-boundary.md).
 
 ## Copy converted clipboard text
 
