@@ -22,20 +22,22 @@ final class Profile {
 }
 // Small fixed-corpus oracle for final-output rules. A production matcher needs
 // separate resource bounds; this scan deliberately favors simple verification.
-func compareProtectedSpans(in input: String, converter: ChineseConverter) -> String {
-    let rules = [("鼠", "短"), ("鼠標", "鼠標"), ("硅二极管", "鼠標")]
+typealias TermRule = (source: String, replacement: String?)
+
+func compareProtectedSpans(in input: String, rules: [TermRule], converter: ChineseConverter) -> String {
     var cursor = input.startIndex
     var plainStart = cursor
     var result = ""
     while cursor < input.endIndex {
-        let match = rules.compactMap { rule -> (Range<String.Index>, String)? in
-            guard let span = input.range(of: rule.0, options: [.literal, .anchored],
-                                         range: cursor..<input.endIndex) else { return nil }
-            return (span, rule.1)
+        let match = rules.compactMap { rule -> (Range<String.Index>, String?)? in
+            guard !rule.source.isEmpty else { return nil }
+            let prefix = input[cursor...].prefix(rule.source.count)
+            guard prefix.utf8.elementsEqual(rule.source.utf8) else { return nil }
+            return (cursor..<prefix.endIndex, rule.replacement)
         }.max { $0.0.upperBound < $1.0.upperBound }
         if let (span, replacement) = match {
             result += converter.convert(String(input[plainStart..<cursor]))
-            result += replacement
+            result += replacement ?? String(input[span])
             cursor = span.upperBound
             plainStart = cursor
         } else {
@@ -47,9 +49,22 @@ func compareProtectedSpans(in input: String, converter: ChineseConverter) -> Str
 
 func run(_ base: String) throws {
     let basic = try ChineseConverter(configuration: .s2twp)
-    let combined = "软件鼠標硅二极管\0打印机\r\n"
-    let protected = compareProtectedSpans(in: combined, converter: basic)
-    precondition(protected.utf8.elementsEqual("軟體鼠標鼠標\0印表機\r\n".utf8))
+    let common: [TermRule] = [("鼠", "短"), ("鼠標", nil), ("硅二极管", "鼠標")]
+    let decomposed = "e\u{301}"
+    let fixtures: [(String, [TermRule], String)] = [
+        ("软件鼠標硅二极管\0打印机\r\n", common, "軟體鼠標鼠標\0印表機\r\n"),
+        ("鼠標硅二极管", common + [("標硅二极管", "後起詞")], "鼠標鼠標"),
+        ("软件打印机", [("印", nil)], "軟體打印機"),
+        (decomposed + "👩🏽‍💻", [("e", "X"), ("👩", "Y")], decomposed + "👩🏽‍💻"),
+        ("é/" + decomposed, [(decomposed, "匹配")], "é/匹配"),
+        (decomposed + "👩🏽‍💻", [(decomposed, nil), ("👩🏽‍💻", "工程師")], decomposed + "工程師")
+    ]
+    precondition(basic.convert("软件打印机") == "軟體印表機")
+    for (input, rules, expected) in fixtures {
+        let output = compareProtectedSpans(in: input, rules: rules, converter: basic)
+        precondition(output.utf8.elementsEqual(expected.utf8), "Unexpected bytes for \(input)")
+    }
+    print("PASS: six protected-span fixtures including phrase boundaries and literal grapheme matching")
     let first = Profile(base + "/v1")!, second = Profile(base + "/v2")!
     let cases = [
         ("台灣高速鐵路股份有限公司", "臺灣高速鐵路股份有限公司", "台灣高速鐵路股份有限公司"),
