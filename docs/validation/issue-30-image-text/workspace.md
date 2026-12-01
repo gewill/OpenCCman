@@ -23,4 +23,11 @@ iPhone 17 模拟器，iOS 27.0，英语，上述隔离包，已安装可执行�
 2. 选取含两张图像的 HEIC，文件索引 0 是 FIRST PAGE，索引 1 是主图 SECOND PAGE。系统文件选择器缩略图显示 SECOND PAGE，校对框只显示 FIRST PAGE。点 Cancel 后读回工作区，原文与上次转换结果均完整保留。
 3. 定向回归 `bash scripts/check-image-text.sh` 用仓库公开截图生成底层像素水平镜像、方向标记为 2 的 HEIC，核对写入的方向值并检查识别结果。当前实现通过；在独立源码副本关闭 ImageIO 缩略图方向变换，镜像稿的中文断言失败。
 
-系统选择器及校对结果的本机记录在 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/30-ocr-20261201/iphone-heic-xyAnRO/`。测试后已移除复制进模拟器的两份样本并关闭模拟器。实体 iPhone、最低系统、签名包的 HEIC 流程仍待验收。
+在测试源码提交 `3005313` 上重跑该脚本，退出码为 0，依次输出：
+
+```text
+PASS: recognized mirrored HEIC with its orientation tag
+PASS: recognized screenshot text, rejected blank and corrupt images, discarded cancelled work
+```
+
+系统选择器、正反对照日志和独立 OpenCC 输出的本机记录在 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/30-ocr-20261201/iphone-heic-xyAnRO/`。测试后已移除复制进模拟器的两份样本并关闭模拟器。实体 iPhone、最低系统、签名包的 HEIC 流程仍待验收。
