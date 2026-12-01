@@ -15,6 +15,7 @@ import UniformTypeIdentifiers
 
 @MainActor
 class HomeViewModel: ObservableObject {
+  private(set) var sourceRevision = 0
   static let exampleSourceText = "鼠标里面的硅二极管坏了，导致光标分辨率降低。"
 
   #if os(macOS)
@@ -28,7 +29,6 @@ class HomeViewModel: ObservableObject {
     var resultEditorText: WorkspaceEditorText {
       WorkspaceEditorText(source: resultTextSource, revision: resultRevision)
     }
-    private var sourceRevision = 0
     private var resultRevision = 0
     /// Set by the source editor for the assignment that follows (see `inputText`).
     private var sourceEditChanged = false
@@ -55,8 +55,8 @@ class HomeViewModel: ObservableObject {
         let reportedChange = false
       #endif
       guard reportedChange || !inputText.hasSameUTF8(as: oldValue) else { return }
+      sourceRevision += 1
       #if os(macOS)
-        sourceRevision += 1
         sourceReadingState.invalidate()
       #endif
       cancelImport()
