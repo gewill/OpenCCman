@@ -1,6 +1,6 @@
 # #305：「来源 × 目标」选择与繁↔繁地区互转
 
-2026-11-16 实现与验证，2026-11-17 补 Mac 前台核对，见 PR [#345](https://github.com/gewill/OpenCCman/pull/345)。跟踪 #301（路线图 M1）。
+2026-11-16 实现与验证，2026-11-17 补 Mac 前台核对，见 PR [#345](https://github.com/gewill/OpenCCman/pull/345)。2026-11-28 补候选设备验收，2026-12-02 复核归档。跟踪 #301（路线图 M1）。
 
 开发前决定记录在 [#305 评论](https://github.com/gewill/OpenCCman/issues/305#issuecomment-6906814762)。按决定，PR 等 2.3 切出发布分支或上架后再合入 `develop`，该 PR 随后已合入 develop。各项关闭标准的证据见下文，待测项目见文末「剩余验收范围」；是否关闭由维护者决定。
 
@@ -49,14 +49,14 @@ iPhone 17 模拟器，iOS 27.0，同一隔离 Bundle ID，两个 Debug 构建均
 
 ## 2.4（66）候选包验收
 
-2026-11-28 使用 [候选源码 acaef92](https://github.com/gewill/OpenCCman/commit/acaef925ca3af8fd8743f5f0c8b7a18d141f4f79) 验收。下列设备、配置和入口分别对应当时的实际操作。
+2026-11-28 的 TestFlight 2.4（66）对应[候选源码 acaef92](https://github.com/gewill/OpenCCman/commit/acaef925ca3af8fd8743f5f0c8b7a18d141f4f79)。下表区分 TestFlight 实机与本地模拟器记录。
 
 | 环境 | 操作与结果 |
 | --- | --- |
 | iPhone 17 Pro Max，iOS 27.2.1，TestFlight | 将 2.3（65）原位更新至 2.4（66）。首次启动展示迁移说明。旧自定义「OpenCC 繁体＋台湾词组」迁移到 `s2twp`，同一内置样例从「滑鼠裏面」变为「滑鼠裡面」，其余字符相同。独立跨进程对照另证实，旧内置台湾预设原先就输出「裡」，升级后全文一致。[真机升级记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7239879319) · [两种旧设置的对照](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240179776) |
-| Mac，macOS 27.2.1，TestFlight | 起始已安装 2.4（66）。从 TestFlight 历史版本装回 2.3（65），保留偏好容器及既有迁移键，选择香港繁体后再次覆盖安装 2.4（66）。此流程验证覆盖后的香港预设保留，原文及全文输出与旧版一致。仅旧键存在时的首次迁移另见上文隔离包记录。首次进入前台时自动展示 2.4 更新说明，确认后冷启动直接进入工作区。[Mac 升级记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240040015) |
+| Mac，macOS 27.2.1，TestFlight | 起始已安装 2.4（66）。从 TestFlight 历史版本装回 2.3（65），沿用原偏好容器，未手动清除迁移键，选择香港繁体后再次覆盖安装 2.4（66）。此流程验证覆盖后的香港预设保留，原文及全文输出与旧版一致。退出新版后读回 `s / hk / Not convert`。记录未保存升级前新键的读数，因此这次不能单独证明首次迁移分支是否执行。首次进入前台时自动展示 2.4 更新说明，确认后冷启动直接进入工作区。[Mac 升级记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240040015) |
 | iPhone 16 Pro，iOS 27.2.1，TestFlight | 用已有 Pro 权益从「导入 TXT」选择 10,485,832 字节（10 MiB + 72 字节）测试稿，以 `t2tw` 转换并保存。从手机读回的原稿与测试输入逐字节相同，导出文件与独立 OpenCC 1.4.2 输出逐字节相同。[文件入口及 SHA-256](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240179776) |
-| iPad Pro 11 英寸（第 4 代）模拟器，iPadOS 17.5，Release 构建 | 英文默认字号可打开设置。XXXL 横屏下选择已可见的香港用词，返回后用 ⌘T 转换，结果与 `s2hkp` 参考一致。滚动及实体键盘仍待验收。[iPad 运行记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240179776) |
+| iPad Pro 11 英寸（第 4 代）模拟器，iPadOS 17.5，Release 构建 | 英文默认字号可打开设置。XXXL 横屏下选择已可见的香港用词，返回后用 ⌘T 转换，结果与 `s2hkp` 参考一致。所引记录未单列这个本地包的构建提交及可执行文件哈希。滚动及实体键盘仍待验收。[iPad 运行记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240179776) |
 
 在 Mac 另做了 14 个配置 × 6 条调用路径的同稿对照，84 份结果均与独立 OpenCC 输出逐字节一致。六条路径为编辑器模型、服务处理方法、快捷键回调所用转换调用、Mac 单文件、Mac 批量及移动大文件服务。系统服务使用独立粘贴板，本轮没有发送全局按键。批量入口注入测试资格，移动服务在 Mac 上运行。2026-12-02 复核归档时重算了 14 份独立参照，并逐字节核对 42 份留存的单文件、批量及移动服务输出。编辑器、服务和快捷键调用的历史结果保存在矩阵日志中。真实前台操作另见「Mac 前台核对」，使用的是早于候选的 `eb522bb` Debug QA 构建。[矩阵与验证边界](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240403372)
 
@@ -65,8 +65,8 @@ iPhone 17 模拟器，iOS 27.0，同一隔离 Bundle ID，两个 Debug 构建均
 | 关闭标准 | 状态 | 证据 |
 | --- | --- | --- |
 | 合法组合对应唯一的官方配置，不合法组合不可选或有说明 | 已满足 | 「规则」及回归覆盖 4 × 4 组合，10 个合法组合及其地域用词选项对应 14 个配置，不合法目标在界面置灰。 |
-| 老用户设置迁移后输出不变 | 已满足（含已确认的例外） | 72 种旧设置的映射、四个内置预设的跨进程输出和仅有旧键时的隔离包迁移均已核对。iPhone TestFlight 实测旧自定义组合迁移，Mac TestFlight 实测保留既有迁移键时的香港预设。例外字形已在首次启动说明和[候选更新日志](https://github.com/gewill/OpenCCman/blob/acaef925ca3af8fd8743f5f0c8b7a18d141f4f79/CHANGELOG.md)披露。 |
-| 三端截图与录像、键盘操作及 VoiceOver 复核或说明 | 部分满足 | 三端媒体见下文。已核对 Mac 键盘导航和 iPadOS 17.5 模拟器 ⌘T。实体 iPad 的外接键盘未验。三端 VoiceOver 朗读均未验，仅核对了无障碍树中的标签与状态。 |
+| 老用户设置迁移后输出不变 | 已满足（含已确认的例外） | 72 种旧设置的映射、四个内置预设的跨进程输出和仅有旧键时的隔离包迁移均已核对。iPhone TestFlight 实测旧自定义组合迁移，Mac TestFlight 实测再次覆盖安装后的香港预设保留。例外字形已在首次启动说明和[候选更新日志](https://github.com/gewill/OpenCCman/blob/acaef925ca3af8fd8743f5f0c8b7a18d141f4f79/CHANGELOG.md)披露。 |
+| 三端截图与录像、键盘操作及 VoiceOver 复核或说明 | 部分满足 | 三端媒体见下文。Mac 键盘导航取自候选之前的 `eb522bb` Debug QA 包，另已核对 iPadOS 17.5 模拟器 ⌘T。实体 iPad 的外接键盘未验。三端 VoiceOver 朗读均未验，仅核对了无障碍树中的标签与状态。 |
 | 入口输出一致、三语文案齐全、两端构建通过 | 已有分项证据 | 见上述 84 项调用对照、iPhone 单一 `t2tw` 大文件实测及候选之前 `eb522bb` Debug QA 包的前台记录。三语检查通过，候选提交的 macOS 与 iOS Simulator（含分享扩展）均构建成功。各配置 × 全部 GUI 入口未穷举。[候选 CI](https://github.com/gewill/OpenCCman/actions/runs/46146490334) |
 
 ## 规则
