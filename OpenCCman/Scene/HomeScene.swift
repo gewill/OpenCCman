@@ -19,7 +19,7 @@ struct HomeScene: View {
         .ignoresSafeArea()
       #if os(macOS)
         WorkspaceSurface(export: exportResult)
-          .safeAreaInset(edge: .top) { FileRecoveryNoticeView() }
+          .safeAreaInset(edge: .top, spacing: 0) { FileRecoveryNoticeView() }
       #else
         WorkspaceSurface(platform: .mobile, export: exportResult)
       #endif
@@ -190,7 +190,7 @@ private struct FileRecoveryNoticeView: View {
           VStack(alignment: .leading, spacing: 6) {
             Text("file_recovery_explanation").appFont(.body)
             ScrollView {
-              Text(verbatim: notice.temporaryPath).textSelection(.enabled)
+              Text(verbatim: notice.temporaryPath).appFont(.body).textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(maxHeight: 65)

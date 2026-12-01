@@ -29,4 +29,6 @@ python3 scripts/probe-streaming-force-kill.py --output "$TMPDIR/issue217-$(uuidg
 | 再次启动 | 工作区显示可展开的提醒；展开后的完整路径与实存 TXT 路径相同 |
 | 点击关闭提醒 | 工作区提醒消失；路径记录已移除；临时输出仍为 2,097,120 字节 |
 
-App 只显示当时保存的位置。系统可能已清理临时文件；外接卷以不同名称重挂时，路径前缀可能变化。此次服务和沙盒 App 强退均在本机磁盘上运行。物理拔盘、带本次提醒的外卷重挂、文件提供方驱逐、虚拟机掉电、最低 macOS 和分发签名包仍待实测。已有[卷断连服务实验](volume-detach-20261201.md)另列条件。本机原始报告为 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/217-recovery-20261201/{first/report.json,signed-result.json}`。
+App 只显示当时保存的位置。系统可能已清理临时文件；外接卷以不同名称重挂时，路径前缀可能变化。此次服务和沙盒 App 强退均在本机磁盘上运行。物理拔盘、沙盒 App 在外卷重挂后的界面、批量转换界面、文件提供方驱逐、虚拟机掉电、最低 macOS 和分发签名包仍待实测。已有[卷断连服务实验](volume-detach-20261201.md)另列条件。本机原始报告为 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/217-recovery-20261201/{first/report.json,signed-result.json}`。
+
+服务探针另用两张独立 HFS+ 磁盘映像检查卷断连。源卷断开后既有目标和源文件保持，暂存清理成功，路径记录为零。目标卷断开后保留一条路径记录；原位置只读重挂后该路径的 1,048,534 字节与应有的转换前缀逐字节一致。另一挂载点下原绝对路径失效，替换挂载点后同一相对路径的内容和哈希相同。两轮探针均已卸载映像。

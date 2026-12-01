@@ -117,6 +117,7 @@ struct SourcePane: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var isDropTargeted = false
   @State private var showingClearConfirmation = false
+  @State private var showingImageReview = false
   @FocusState private var sourceEditorFocused: Bool
   var editorHeight: CGFloat = 200
   var paneHeight: CGFloat?
@@ -183,6 +184,15 @@ struct SourcePane: View {
           }
           .appNeumorphicButtonStyle(RoundedRectangle(cornerRadius: 12))
           .disabled(viewModel.isImporting)
+          Button {
+            showingImageReview = true
+          } label: {
+            Image(systemName: "text.viewfinder")
+          }
+          .appNeumorphicButtonStyle(Circle(), kind: .icon)
+          .accessibilityLabel(Text("ocr_title"))
+          .help("ocr_title")
+          .disabled(viewModel.isImporting || viewModel.isLoading)
           Spacer()
           if viewModel.isImporting {
             LoadingView(width: 24, label: "Import TXT")
@@ -246,6 +256,10 @@ struct SourcePane: View {
     }
     .neumorphicCard(RoundedRectangle(cornerRadius: Constant.cornerRadius), padding: Constant.padding)
     .launchSettle(order: 1)
+    .sheet(isPresented: $showingImageReview) {
+      ImageTextReview { viewModel.replaceSource($0) }
+    }
+    .onChange(of: viewModel.sourceRevision) { _ in showingImageReview = false }
     .alert("source_clear_title", isPresented: $showingClearConfirmation) {
       Button("Cancel", role: .cancel) {}
         .keyboardShortcut(.cancelAction)
