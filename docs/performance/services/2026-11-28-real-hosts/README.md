@@ -26,3 +26,24 @@
 使用候选源码 `acaef92` 的 Release 检查程序，从仓库生成器重新生成上表的 10 MiB 短段落 CRLF 语料。输入 SHA-256 为 `8a020df3f5bf1f4e69a4b080da6616d69448a39a30e01a35b3683a8518edb816`，与两宿主原试验相同。把全文写入独立 NSPasteboard，直接调用从 App 源码编译的 `TextConversionService.convertSelectedText`，以默认 s2t 转换。读回的 UTF-8 与 OpenCC 1.4.2 CLI 的 10,485,760 字节期望文件逐字节相同，SHA-256 为 `b00171e98ff0187530a7b44caeed0ec4532b991a5604fd6bbe2ce6d82c7f91bc`。该检查只替换了通知窗口的后续动作。
 
 对同一期望文件移除 CRLF 前的 98,922 个空格并补上末尾 CRLF 后，哈希与两次 Xcode 实存记录均吻合。因此，对完整原始输入直接调用候选版提供者时，转换保留了这些空格。Xcode 菜单调用时送入和取回的服务剪贴板没有同步采样，差异发生在宿主送入选文还是应用返回结果到编辑器的过程中仍待区分。本轮未重测菜单耗时或触发系统超时。
+
+### 复核资料
+
+11 月 28 日没有采集 Xcode 的「自动移除行尾空白」设置。12 月 1 日只读查询 Xcode 偏好域也未发现对应显式值，无法据此还原测试时的有效设置。该选项对编辑后文本的整理是待排除因素。关于 Xcode 的结论仅限于这些隔离文稿的实存结果；未对其他用户设置和宿主做外推。
+
+含行尾空格的 LF 对照取第 1 步生成的短段落输入，按下式构造。已重新生成并核对输入与 s2t 期望文件的 SHA-256，与 samples.json 最后一行完全一致。
+
+```python
+n = 10485760
+lf = source_bytes.replace(b"\r\n", b"\n")
+prefix = (lf + lf)[:n-5].decode("utf-8", errors="ignore").encode("utf-8")
+fixture = prefix + b" " * (n - 1 - len(prefix)) + b"\n"
+```
+
+候选检查程序、SwiftPM 清单及独立偏好域测试驱动保存在本机证据目录 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/v2.4-candidate/acaef92/issue305-entry-matrix/`。以 `swift build --package-path probe --build-system native -c release` 构建。准备含 input.txt、expected.txt 的独立 CASE 目录后，设置 QA_SUITE 为新测试域，运行 `probe/.build/release/CoreChecks "$CASE" s2t`。Provider.swift 直接取自 AppDelegate.swift 的服务处理类，AppDelegate.postWindowNotification 由空方法替代；读取传入的独立 NSPasteboard、转换、写回及读回字节比较均真实执行。经 git diff 核对，从 309bfb67 到 acaef92 的 AppDelegate.swift 没有改动。
+
+`.build/release/CoreChecks` SHA-256 为 `7a982c9c77d398ca9fcd6818976db2efb2b305e8dd9ce5899775df006ec70001`。
+
+`Sources/CoreChecks/Provider.swift` SHA-256 为 `163929ef85eb1e20848a4797ee114a5e32e8e3c9d460d20a2b42c2669f089c65`。
+
+`Sources/CoreChecks/PresetProbe.swift` SHA-256 为 `049e701c255528dee706d84376c4f04e00b5424898b02a0af5b483ac6dc8622a`。
