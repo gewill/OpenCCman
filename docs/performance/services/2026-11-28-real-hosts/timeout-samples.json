@@ -1,0 +1,111 @@
+{
+  "healthy": [
+    {
+      "caller": "NSPerformService CLI",
+      "event": "metadata",
+      "expected_bytes": 10485760,
+      "expected_sha256": "826492f1a43b5be6738de99a8d6bb4c2863ce1f28651c68c62b3293c68d58d86",
+      "input_bytes": 10485760,
+      "input_sha256": "c04d3d366ee7b62d6020259970b1b59e2e0d9d337875e6e5b46cd371f5f8ad45",
+      "os": "Version 27.2.1 (Build 26B131)",
+      "protocol": 1,
+      "provider_identity": "Not verified by NSPerformService; record unique registration and artifact separately.",
+      "provider_startup_state": "Unobserved; sample index is not proof of cold or warm startup.",
+      "samples_requested": 1,
+      "service_name": "OCM22 Timeout Probe Convert"
+    },
+    {
+      "event": "sample_started",
+      "sample": 1
+    },
+    {
+      "event": "sample_completed",
+      "output_bytes": 10485760,
+      "output_matches_expected": true,
+      "output_read_encode_ms": 35.083833,
+      "output_sha256": "826492f1a43b5be6738de99a8d6bb4c2863ce1f28651c68c62b3293c68d58d86",
+      "pasteboard_unchanged": false,
+      "sample": 1,
+      "service_call_ms": 960.936083,
+      "service_succeeded": true
+    },
+    {
+      "event": "run_completed",
+      "samples": 1
+    }
+  ],
+  "paused": [
+    {
+      "caller": "NSPerformService CLI",
+      "event": "metadata",
+      "expected_bytes": 10485760,
+      "expected_sha256": "826492f1a43b5be6738de99a8d6bb4c2863ce1f28651c68c62b3293c68d58d86",
+      "input_bytes": 10485760,
+      "input_sha256": "c04d3d366ee7b62d6020259970b1b59e2e0d9d337875e6e5b46cd371f5f8ad45",
+      "os": "Version 27.2.1 (Build 26B131)",
+      "protocol": 1,
+      "provider_identity": "Not verified by NSPerformService; record unique registration and artifact separately.",
+      "provider_startup_state": "Unobserved; sample index is not proof of cold or warm startup.",
+      "samples_requested": 1,
+      "service_name": "OCM22 Timeout Probe Convert"
+    },
+    {
+      "event": "sample_started",
+      "sample": 1
+    },
+    {
+      "event": "caller_modal",
+      "labels": [
+        "The “OCM22 Timeout Probe Convert” service could not be used because the “ServicesTimeout22QA” application did not respond to a request for services.",
+        "Try reopening “ServicesTimeout22QA”, or contact the vendor for an updated version."
+      ],
+      "seconds": 30.207796416
+    },
+    {
+      "event": "sample_completed",
+      "output_bytes": 10485760,
+      "output_matches_expected": false,
+      "output_read_encode_ms": 21.693875,
+      "output_sha256": "c04d3d366ee7b62d6020259970b1b59e2e0d9d337875e6e5b46cd371f5f8ad45",
+      "pasteboard_unchanged": true,
+      "sample": 1,
+      "service_call_ms": 30221.241583,
+      "service_succeeded": false
+    }
+  ],
+  "resumed": [
+    {
+      "caller": "NSPerformService CLI",
+      "event": "metadata",
+      "expected_bytes": 10485760,
+      "expected_sha256": "826492f1a43b5be6738de99a8d6bb4c2863ce1f28651c68c62b3293c68d58d86",
+      "input_bytes": 10485760,
+      "input_sha256": "c04d3d366ee7b62d6020259970b1b59e2e0d9d337875e6e5b46cd371f5f8ad45",
+      "os": "Version 27.2.1 (Build 26B131)",
+      "protocol": 1,
+      "provider_identity": "Not verified by NSPerformService; record unique registration and artifact separately.",
+      "provider_startup_state": "Unobserved; sample index is not proof of cold or warm startup.",
+      "samples_requested": 1,
+      "service_name": "OCM22 Timeout Probe Convert"
+    },
+    {
+      "event": "sample_started",
+      "sample": 1
+    },
+    {
+      "event": "sample_completed",
+      "output_bytes": 10485760,
+      "output_matches_expected": true,
+      "output_read_encode_ms": 22.675542,
+      "output_sha256": "826492f1a43b5be6738de99a8d6bb4c2863ce1f28651c68c62b3293c68d58d86",
+      "pasteboard_unchanged": false,
+      "sample": 1,
+      "service_call_ms": 759.306792,
+      "service_succeeded": true
+    },
+    {
+      "event": "run_completed",
+      "samples": 1
+    }
+  ]
+}
