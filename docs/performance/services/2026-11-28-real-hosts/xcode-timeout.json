@@ -1,0 +1,57 @@
+{
+  "xcode": "27.2 (27B52)",
+  "bundle": "com.apple.dt.Xcode",
+  "bytes": 10485760,
+  "selected_utf16": 4682989,
+  "input_sha256": "1260aa2326c0e69754fc3ba2aa0c3af4fd99d429eee76d2d56166b839167f5f3",
+  "expected_sha256": "5d75aabb58d30e96ea885e3f7296ad19909d1af2a649f134184384dd6ee830d8",
+  "alert": "The “OCM22 Timeout Probe Convert” service could not be used because the “ServicesTimeout22QA” application did not respond to a request for services. acknowledged 0",
+  "acknowledged_seconds": 30.966270249977242,
+  "sample_completed_seconds_after_resume": [
+    3.204981749993749,
+    12.188549040991347
+  ],
+  "saved_bytes": 10485760,
+  "actual_sha256": "5d75aabb58d30e96ea885e3f7296ad19909d1af2a649f134184384dd6ee830d8",
+  "saved_byte_match": true,
+  "registered_after_cleanup": false,
+  "os": "macOS 27.2.1 (26B131)",
+  "original_editor_readbacks": [
+    "editor at baseline",
+    "editor while provider still stopped",
+    "editor after resume 3s before retry",
+    "editor after resume 12s before retry",
+    "before deliberate retry"
+  ],
+  "pre_retry_file_readbacks": [
+    {
+      "label": "disk after timeout Save",
+      "disk_bytes": 10485760,
+      "disk_sha": "1260aa2326c0e69754fc3ba2aa0c3af4fd99d429eee76d2d56166b839167f5f3",
+      "original": true
+    },
+    {
+      "label": "disk before retry 3s",
+      "disk_bytes": 10485760,
+      "disk_sha": "1260aa2326c0e69754fc3ba2aa0c3af4fd99d429eee76d2d56166b839167f5f3",
+      "original": true
+    },
+    {
+      "label": "disk before retry 12s",
+      "disk_bytes": 10485760,
+      "disk_sha": "1260aa2326c0e69754fc3ba2aa0c3af4fd99d429eee76d2d56166b839167f5f3",
+      "original": true
+    },
+    {
+      "label": "disk after resume Save before retry",
+      "disk_bytes": 10485760,
+      "disk_sha": "1260aa2326c0e69754fc3ba2aa0c3af4fd99d429eee76d2d56166b839167f5f3",
+      "original": true
+    }
+  ],
+  "editor_after_retry": {
+    "matches_expected": true,
+    "sha256": "5d75aabb58d30e96ea885e3f7296ad19909d1af2a649f134184384dd6ee830d8"
+  },
+  "successful_sample_menu_invocations": 2
+}
