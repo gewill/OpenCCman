@@ -23,7 +23,7 @@
 
 ## iPhone 模拟器点验
 
-iPhone 17 模拟器（iOS 27.0），英文，默认字号。使用内置示例，预览的台湾标准配置显示「鼠標裡面的硅二極管壞了，導致光標分辨率降低。」。选用该行后摘要切换至台湾标准，原文完整，结果框仍为空；点击转换后整篇输出与该行一致。改用系统 XXXL 后重新打开预览，确认结果与选用按钮可读，点击 Done 返回仍保留台湾标准。已恢复原字号并关闭本次启动的模拟器。iPad 窄窗、真机及 VoiceOver 体验尚未验证。
+iPhone 17 模拟器（iOS 27.0），英文，默认字号。使用内置示例，预览的台湾标准配置显示「鼠標裡面的硅二極管壞了，導致光標分辨率降低。」。选用该行后摘要切换至台湾标准，原文完整，结果框仍为空；点击转换后整篇输出与该行一致。改用系统 XXXL 后重新打开预览，确认结果与选用按钮可读，点击 Done 返回仍保留台湾标准。已恢复原字号并关闭本次启动的模拟器。当时未覆盖 iPad 窄窗。后续窄窗记录见下文，真机及 VoiceOver 体验仍待验证。
 
 ## iPad 原生选区点验
 
@@ -39,3 +39,40 @@ iPhone 17 模拟器（iOS 27.0），英文，默认字号。使用内置示例�
 ## iPhone 超限文稿中的短选区
 
 在提交 `9ad5652` 上，按 [CI 构建参数](../../CI.md) 构建 Debug 隔离包，额外传入 `'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) CONFIGURATION_PREVIEW_QA'` 及 `OPENCCMAN_BUNDLE_ID=org.gewill.OpenCCman.Preview309MobileQA`。iPhone 17 模拟器（iOS 27.0）通过文件选择器导入 16,385 字节的 UTF-8 文稿。预览全文时出现 16 KiB 上限提示，列表中没有配置行。返回同一稿件，在原生编辑器中用键盘选中开头的「鼠标」，重新预览后台湾标准行显示「鼠標」。原始控件记录见本机证据目录的 `limit-error.json` 和 `limit-range-ready.json`。
+
+## iPad 窄窗选用底部配置
+
+2026-12-02 复核前一天保存的 iPad 模拟器英文界面记录。原生控件树测到 OpenCCman 窗口为 **375 × 758 pt**。打开多配置预览后，向下滚动，窄窗截图可见最后一行「Japanese Shinjitai → Japanese Kyūjitai」及其选用按钮。控件记录中的该按钮对应 `jp2t`。选用后，工作区摘要由台湾词组变为日文新字体转旧字体，示例原文逐字保持一致，结果框仍为空。
+
+这些记录来自同一 App 进程。窗口放大后的控件树记录为 786 × 1175 pt，选用瞬间的宽度没有独立采样。本机原件在上述证据目录的 `ipad-narrow-eovz3y/`，其中 `after-resize.json` 记录窄窗尺寸，`bottom.png` 显示底部按钮，`scrolled.json`、`applied.json` 和 `settled.json` 记录选用前后的配置和稿件。这组历史文件未记录可独立核实的安装包提交，本次没有在新构建上重做界面操作。
+
+## 预览进行中取消
+
+2026-12-02 在 macOS 27.2.1、Xcode 27.2（27B52）上，使用 `be387ff` 的生产转换服务、项目锁定的 SwiftyOpenCC `f5ba852` 与 Release 探针。每次用新进程预览 2,700 组「鼠标」（16,200 UTF-8 字节）。用 1、8、14 个存活转换器作为触发阈值，首次实际采到 1、8、14 个，重跑下方命令时采到 1、8、15 个。六次都在采到少于 16 个转换器后立即请求取消，旧任务均以 `CancellationError` 结束。随后在各自进程中预览「软件」，均按预期顺序得到 16 行，每行 UTF-8 字节与单独调用相同配置的结果一致。
+
+用存活转换器数判断计算已经开始。它不能测出取消延迟或精确到中断了哪一个字。该探针覆盖服务层，用户关闭弹层后是否出现过时画面仍待界面实测。
+
+在仓库根目录执行以下命令可重跑。每个目标单独启动进程，错过采样窗口时该次检查会失败。
+
+```bash
+set -eu
+probe_dir="$(mktemp -d)"
+mkdir -p "$probe_dir/Sources/Probe"
+cp OpenCCman/Services/ChineseConversionService.swift Tests/Diagnostics/ConfigurationPreviewCancellation.swift "$probe_dir/Sources/Probe/"
+cat > "$probe_dir/Package.swift" <<'SWIFT'
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+  name: "Probe",
+  platforms: [.macOS(.v12)],
+  dependencies: [
+    .package(url: "https://github.com/gewill/SwiftyOpenCC", revision: "f5ba852583e1fce34889da71f21a644359abe398")
+  ],
+  targets: [.executableTarget(name: "Probe", dependencies: [.product(name: "OpenCC", package: "SwiftyOpenCC")])]
+)
+SWIFT
+swift build -c release --package-path "$probe_dir"
+bin_dir="$(swift build -c release --package-path "$probe_dir" --show-bin-path)"
+for target in 1 8 14; do "$bin_dir/Probe" "$target"; done
+```
