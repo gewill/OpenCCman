@@ -12,7 +12,7 @@
 2. 启动同标识的 2.4 QA 包，首页自动出现 What’s New。本次英文页面明确指出 OpenCC Traditional with Taiwan Idiom 改用 Taiwan Traditional with Taiwan phrases（s2twp），并告知部分异体字有变化。
 3. 关闭说明，直接输入同一原文并转换，结果为「滑鼠裡面的軟體和印表機，用的是資訊科技。」。样本只有「裏」变为「裡」。偏好文件读回 `conversionSource=s`、`conversionTarget=tw`、`conversionPhrases=Taiwan Idiom`、`lastPresentedWhatsNewVersion=2.4`，旧键仍在。
 4. 再次启动新版，直接进入工作区。打开转换设置，台湾预设、简体来源、台湾目标和台湾词组均已选中。
-5. `bash scripts/check-whats-new.sh` 的展示协调器与三语资源检查通过。本次运行的是本地重建包；商店分发包覆盖安装、真机升级与 VoiceOver 朗读未验证。
+5. `bash scripts/check-whats-new.sh` 的展示协调器与三语资源检查通过。这次运行使用本地重建包。后续 TestFlight 覆盖升级见下方候选包记录。
 
 ### 四个内置预设的跨进程对照
 
@@ -47,14 +47,27 @@ iPhone 17 模拟器，iOS 27.0，同一隔离 Bundle ID，两个 Debug 构建均
 - `python3 Tests/Benchmarks/test_app_performance_report.py` 通过 19 项。当前配置缺失或记录码错误会被拒绝；历史七配置的完整报告仍可读取。
 - 私有窗口诊断分别用 `--cycles` 和 `--documents` 准备，两个 arm64 macOS Release 构建通过。本次未执行这两个独立的窗口生命周期场景。
 
-## 关闭标准核对（2026-11-17 更新）
+## 2.4（66）候选包验收
+
+2026-11-28 使用 [候选源码 acaef92](https://github.com/gewill/OpenCCman/commit/acaef925ca3af8fd8743f5f0c8b7a18d141f4f79) 验收。下列设备、配置和入口分别对应当时的实际操作。
+
+| 环境 | 操作与结果 |
+| --- | --- |
+| iPhone 17 Pro Max，iOS 27.2.1，TestFlight | 将 2.3（65）原位更新至 2.4（66）。首次启动展示迁移说明。旧自定义「OpenCC 繁体＋台湾词组」迁移到 `s2twp`，同一内置样例从「滑鼠裏面」变为「滑鼠裡面」，其余字符相同。独立跨进程对照另证实，旧内置台湾预设原先就输出「裡」，升级后全文一致。[真机升级记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7239879319) · [两种旧设置的对照](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240179776) |
+| Mac，macOS 27.2.1，TestFlight | 先从历史版本安装 2.3（65），沿用原偏好容器，选用香港繁体后覆盖安装 2.4（66）。香港预设保留，原文和全文输出与旧版一致。首次进入前台时自动展示 2.4 更新说明，确认后冷启动直接进入工作区。[Mac 升级记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240040015) |
+| iPhone 16 Pro，iOS 27.2.1，TestFlight | 用已有 Pro 权益从「导入 TXT」选择 10,485,832 字节（10 MiB + 72 字节）测试稿，以 `t2tw` 转换并保存。从手机读回的原稿与测试输入逐字节相同，导出文件与独立 OpenCC 1.4.2 输出逐字节相同。[文件入口及 SHA-256](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240179776) |
+| iPad Pro 11 英寸（第 4 代）模拟器，iPadOS 17.5，Release 构建 | 英文默认字号可打开设置。XXXL 横屏下选择已可见的香港用词，返回后用 ⌘T 转换，结果与 `s2hkp` 参考一致。滚动及实体键盘仍待验收。[iPad 运行记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240179776) |
+
+在 Mac 另做了 14 个配置 × 6 条调用路径的同稿对照，84 份结果均与独立 OpenCC 输出逐字节一致。六条路径为编辑器模型、服务处理方法、快捷键回调所用转换调用、Mac 单文件、Mac 批量及移动大文件服务。系统服务使用独立粘贴板，本轮没有发送全局按键。批量入口注入测试资格，移动服务在 Mac 上运行。前台交互证据见本文后面的「Mac 前台核对」。[矩阵与验证边界](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240403372)
+
+## 关闭标准核对（截至 2.4 候选 66）
 
 | 关闭标准 | 状态 | 证据 |
 | --- | --- | --- |
-| 每一种合法组合对应唯一的官方配置；不合法组合不可选或有说明 | 已满足 | 见下文「规则」。`check-core` 逐格核对 4 × 4 组合：10 个合法组合加上地域用词，得到 14 个官方配置；不合法组合会改为默认目标。界面上不合法的目标置灰（见「截图与录像」） |
-| 老用户设置迁移后输出不变 | 已满足（含决定的例外） | `check-core` 覆盖旧设置全部 72 种组合；Mac 与 iPhone 各有一份迁移样本。唯一的变化是「OpenCC 繁体＋台湾模式」改为 `s2twp`，按决定在 What's New 2.4 说明 |
-| iPhone、iPad、Mac 截图与录像，覆盖键盘操作；VoiceOver 复核或注明未验证 | 部分满足 | 三端截图与录像见下文。Mac 的键盘操作已录像（见「Mac 前台核对」）；**iPad 硬件键盘未测**。**VoiceOver 体验未验证**，只核对了无障碍树里的标签、选中与不可用状态 |
-| 四个入口输出一致；三语文案齐全；两端构建通过 | 基本满足 | Mac 上的编辑器、服务、全局快捷键、大文件与批量都用新配置实测通过（见「Mac 前台核对」）；iPhone、iPad 的编辑器已实测。三语文案与两端构建均通过。**iOS 大文件未做实机运行**，服务层由 `check-mobile-file-jobs.py` 覆盖 |
+| 合法组合对应唯一的官方配置，不合法组合不可选或有说明 | 已满足 | 「规则」及回归覆盖 4 × 4 组合，10 个合法组合及其地域用词选项对应 14 个配置，不合法目标在界面置灰。 |
+| 老用户设置迁移后输出不变 | 已满足（含已确认的例外） | 72 种旧设置的映射、四个内置预设的跨进程输出对照、上表两端的 TestFlight 覆盖安装。旧自定义台湾词组切换到 `s2twp` 的字形变化已在 2.4 首次启动说明中披露。 |
+| 三端截图与录像、键盘操作及 VoiceOver 复核或说明 | 部分满足 | 三端媒体见下文。已核对 Mac 键盘导航和 iPadOS 17.5 模拟器 ⌘T。实体 iPad 的外接键盘和 VoiceOver 朗读未验。 |
+| 入口输出一致、三语文案齐全、两端构建通过 | 已有分项证据 | 见上述 84 项调用对照、iPhone 单一 `t2tw` 大文件实测及下文前台记录。三语检查通过，候选提交的 macOS 与 iOS Simulator（含分享扩展）均构建成功。各配置 × 全部 GUI 入口未穷举。[候选 CI](https://github.com/gewill/OpenCCman/actions/runs/46146490334) |
 
 ## 规则
 
@@ -219,13 +232,12 @@ Mac 的 What's New 2.4：
 
 截图为 WebP（质量 82），录像为 H.264（CRF 26，15 fps），原件保存在本机。
 
-## 未验证
+## 剩余验收范围
 
-- **iPad 键盘操作**：硬件键盘没测；Mac 的键盘操作已核对。
-- **VoiceOver**：体验未验证。
-- **iOS 大文件**：没有实机运行，服务层由 `check-mobile-file-jobs.py` 覆盖。
-- **旧系统**：iPadOS 15–17 的设置弹窗没测；最低系统 iOS 15／macOS 12 的验收留在 #16。
-- **窗口驱动**：两个 Release 诊断产物已完成编译，运行边界见上方 2026-11-28 记录。
+- 实体 iPad 外接键盘和 VoiceOver 体验仍未验证。
+- iPadOS 17.5 已覆盖上述模拟器场景。旧系统弹窗的滚动仍待实测，最低系统 iOS 15／macOS 12 由 [#16](https://github.com/gewill/OpenCCman/issues/16) 承接。
+- 本次候选的 iPhone 文件实测只覆盖一个配置和一个文件大小。移动端 100 MiB 上限及低内存设备资源验收由 [#260](https://github.com/gewill/OpenCCman/issues/260) 跟踪。
+- 两个 Release 窗口诊断产物的编译与运行边界见上方「Release 基准工具复验」。
 
 ## 观察
 
