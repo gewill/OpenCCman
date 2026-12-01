@@ -111,6 +111,83 @@ struct ConversionInspector: View {
   }
 }
 
+/// Each presentation owns its input and its conversion task. Dismissing it
+/// cancels its task; choosing a row only changes the workspace configuration.
+private struct ConfigurationPreviewRequest: Identifiable {
+  let id = UUID()
+  let draft: String
+  let selection: NSRange?
+  let revision: Int
+}
+
+private struct ConfigurationPreviewSheet: View {
+  @Environment(\.dismiss) private var dismiss
+  @EnvironmentObject private var viewModel: HomeViewModel
+  let request: ConfigurationPreviewRequest
+  @State private var rows: [ChineseConversionService.PreviewResult] = []
+  @State private var failure: LocalizedStringKey?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: Constant.padding) {
+      HStack {
+        Text("configuration_preview_title").appFont(.headline)
+        Spacer()
+        Button("Done") { dismiss() }
+          .appNeumorphicButtonStyle(Capsule())
+      }
+      if let failure {
+        Text(failure).appFont(.body)
+      } else if rows.isEmpty {
+        ProgressView().accessibilityLabel(Text("configuration_preview_title"))
+      } else {
+        ScrollView {
+          LazyVStack(alignment: .leading, spacing: Constant.padding) {
+            ForEach(rows) { row in
+              if let choice = ConversionConfiguration(official: row.configuration) {
+                VStack(alignment: .leading, spacing: 8) {
+                  ConversionSummary(configuration: choice).appFont(.headline)
+                  Text(verbatim: row.text).appFont(.body).textSelection(.enabled)
+                  Button("configuration_preview_use") {
+                    guard viewModel.sourceRevision == request.revision else { dismiss(); return }
+                    viewModel.conversion.applyPreview(choice)
+                    dismiss()
+                  }
+                  .appNeumorphicButtonStyle(Capsule())
+                  .accessibilityValue(Text(verbatim: row.configuration.rawValue))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Divider()
+              }
+            }
+          }
+        }
+      }
+      Spacer(minLength: 0)
+    }
+    .padding()
+    .background(Color.Neumorphic.main)
+    #if os(macOS)
+      .frame(minWidth: 320, idealWidth: 480, minHeight: 320, idealHeight: 560)
+    #endif
+    .task {
+      do {
+        let results = try await ChineseConversionService.shared.preview(request.draft, selection: request.selection)
+        try Task.checkCancellation()
+        rows = results
+      } catch is CancellationError {
+        return
+      } catch {
+        guard !Task.isCancelled else { return }
+        if case ChineseConversionService.PreviewError.inputTooLarge = error {
+          failure = "configuration_preview_too_large"
+        } else {
+          failure = "configuration_preview_failed"
+        }
+      }
+    }
+  }
+}
+
 struct SourcePane: View {
   @EnvironmentObject private var viewModel: HomeViewModel
   @EnvironmentObject private var whatsNewWindow: WhatsNewWindowState
@@ -118,6 +195,8 @@ struct SourcePane: View {
   @State private var isDropTargeted = false
   @State private var showingClearConfirmation = false
   @State private var showingImageReview = false
+  @StateObject private var sourceSelection = WorkspaceSourceSelection()
+  @State private var previewRequest: ConfigurationPreviewRequest?
   @FocusState private var sourceEditorFocused: Bool
   var editorHeight: CGFloat = 200
   var paneHeight: CGFloat?
@@ -202,6 +281,14 @@ struct SourcePane: View {
             .appNeumorphicButtonStyle(RoundedRectangle(cornerRadius: 12))
           }
         }
+        Button {
+          previewRequest = ConfigurationPreviewRequest(draft: viewModel.inputText, selection: sourceSelection.range,
+                                                       revision: viewModel.sourceRevision)
+        } label: {
+          Label("configuration_preview_title", systemImage: "list.bullet.rectangle")
+        }
+        .appNeumorphicButtonStyle(RoundedRectangle(cornerRadius: 12))
+        .disabled(viewModel.inputText.isEmpty || viewModel.isImporting)
         if let filename = viewModel.sourceFilename {
           Text(filename).appFont(.caption).lineLimit(1).truncationMode(.middle)
         }
@@ -259,7 +346,13 @@ struct SourcePane: View {
     .sheet(isPresented: $showingImageReview) {
       ImageTextReview { viewModel.replaceSource($0) }
     }
-    .onChange(of: viewModel.sourceRevision) { _ in showingImageReview = false }
+    .sheet(item: $previewRequest) { request in
+      ConfigurationPreviewSheet(request: request).environmentObject(viewModel)
+    }
+    .onChange(of: viewModel.sourceRevision) { _ in
+      showingImageReview = false
+      previewRequest = nil
+    }
     .alert("source_clear_title", isPresented: $showingClearConfirmation) {
       Button("Cancel", role: .cancel) {}
         .keyboardShortcut(.cancelAction)
@@ -274,10 +367,10 @@ struct SourcePane: View {
 
   @ViewBuilder private var sourceEditor: some View {
     #if os(macOS)
-      WorkspaceTextEditor(text: viewModel.sourceEditorText, label: "Source", diff: viewModel.diffDecoration(source: true),
+      WorkspaceTextEditor(text: viewModel.sourceEditorText, label: "Source", sourceSelection: sourceSelection, diff: viewModel.diffDecoration(source: true),
                           readingState: viewModel.sourceReadingState)
     #else
-      WorkspaceTextEditor(text: $viewModel.inputText, label: "Source", diff: viewModel.diffDecoration(source: true))
+      WorkspaceTextEditor(text: $viewModel.inputText, label: "Source", sourceSelection: sourceSelection, diff: viewModel.diffDecoration(source: true))
     #endif
   }
 }

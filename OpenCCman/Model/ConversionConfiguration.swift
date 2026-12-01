@@ -47,6 +47,12 @@ struct ConversionConfiguration: Equatable, Sendable {
     if !Self.accepts(source: source, target: target) { target = Self.defaultTarget(for: source) }
   }
 
+  mutating func applyPreview(_ choice: Self) {
+    source = choice.source
+    target = choice.target
+    if choice.offersPhrases { phrases = choice.phrases }
+  }
+
   /// Exchanges the source and the target, keeping the text and the phrase choice.
   /// Every OpenCC configuration offered here has its reverse.
   mutating func swap() {

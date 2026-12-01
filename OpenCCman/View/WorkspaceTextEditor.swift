@@ -174,6 +174,19 @@ import SwiftUI
   }
 #endif
 
+/// Reads the source selection when an action is invoked. The native editor
+/// remains responsible for tracking the caret, marked text and selection.
+@MainActor
+final class WorkspaceSourceSelection: ObservableObject {
+  #if os(macOS)
+    weak var editor: NSTextView?
+    var range: NSRange? { editor?.selectedRange() }
+  #else
+    weak var editor: UITextView?
+    var range: NSRange? { editor?.selectedRange }
+  #endif
+}
+
 /// The workspace owns text and layout; the platform editor owns editing state.
 struct WorkspaceTextEditor: View {
   #if os(macOS)
@@ -184,6 +197,7 @@ struct WorkspaceTextEditor: View {
   #endif
   var isEditable = true
   var label = ""
+  var sourceSelection: WorkspaceSourceSelection?
   var diff: WorkspaceDiffDecoration?
   #if os(iOS)
     @StateObject private var diffPainter = WorkspaceMobileDiffPainter()
@@ -195,11 +209,12 @@ struct WorkspaceTextEditor: View {
   var body: some View {
     #if os(macOS)
       NativeWorkspaceTextEditor(text: text, isEditable: isEditable, label: label,
-                                readingState: readingState, diff: diff)
+                                readingState: readingState, diff: diff, sourceSelection: sourceSelection)
     #else
       TextEditor(text: $text)
         .clearTextEdtorStyle(isEditable: isEditable)
         .introspect(.textEditor, on: AppIntrospection.textEditor) { editor in
+          sourceSelection?.editor = editor
           diffPainter.update(editor, decoration: diff)
         }
     #endif
@@ -392,6 +407,8 @@ struct WorkspaceTextEditor: View {
     var readingState: WorkspaceEditorReadingState?
     var diff: WorkspaceDiffDecoration?
 
+    var sourceSelection: WorkspaceSourceSelection?
+
     func makeCoordinator() -> WorkspaceTextEditorCoordinator {
       WorkspaceTextEditorCoordinator(text: text, readingState: readingState)
     }
@@ -401,6 +418,7 @@ struct WorkspaceTextEditor: View {
     }
 
     func updateNSView(_ viewport: WorkspaceEditorViewport, context: Context) {
+      sourceSelection?.editor = viewport.documentView as? NSTextView
       context.coordinator.update(viewport, text: text, isEditable: isEditable,
                                  isEnabled: context.environment.isEnabled,
                                  accessibilityLabel: label.localized(in: context.environment.locale),

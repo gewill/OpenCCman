@@ -8,6 +8,7 @@ import OpenCC
       appDefaults.defaults.removePersistentDomain(forName: coreSuite)
       UserDefaults.standard.removeObject(forKey: UserDefaultsKeys.lastVersionPromptedForReview.rawValue)
     }
+    try await checkConfigurationPreview()
     try await checkStreamingPump()
     try await checkMobileFileJobs()
     try await checkMobileCoordinator()
@@ -189,11 +190,26 @@ import OpenCC
     model.inputText = ""
     model.translate()
     precondition(!model.isLoading && coreQuotaCount == 2)
-    for _ in 2..<12 { TestNumbersPerDayManager.reserve()!.commit() }
+    model.inputText = "鼠标"
+    model.conversion = ConversionConfiguration(official: .s2t)!
+    let previewRows = try await ChineseConversionService.shared.preview(model.inputText)
+    let choice = ConversionConfiguration(official: .s2twp)!
+    model.conversion.applyPreview(choice)
+    precondition(coreQuotaCount == 2 && model.resultText.isEmpty)
+    model.translate()
+    await waitUntilIdle(model)
+    precondition(coreQuotaCount == 3 && model.resultText == "滑鼠")
+    for _ in 3..<12 { TestNumbersPerDayManager.reserve()!.commit() }
+    let exhaustedRows = try await ChineseConversionService.shared.preview(model.inputText)
+    precondition(exhaustedRows.map(\.text) == previewRows.map(\.text))
+    model.conversion.applyPreview(ConversionConfiguration(official: .s2t)!)
+    precondition(coreQuotaCount == 12 && !model.showingProAlert && model.resultText == "滑鼠")
     model.inputText = "汉"
     model.translate()
     model.translate()
     precondition(model.showingProAlert && !model.isLoading, "A repeated limit action must not hide the alert")
+    precondition(coreQuotaCount == 12)
+    print("PASS: preview and configuration selection remain free at the daily limit; only an eligible workspace conversion consumes a use")
     print("PASS: model release, repeated taps, single publication, cancellation/replacement, empty input and quota guard")
     try await checkPresetsAndFiles()
     try await checkProviders()
@@ -318,4 +334,54 @@ import OpenCC
       }
     }
   }
+}
+
+private func checkConfigurationPreview() async throws {
+  for preference in ConversionConfiguration.Region.allCases {
+    for official in ChineseConverter.Configuration.allCases {
+      let choice = ConversionConfiguration(official: official)!
+      var current = ConversionConfiguration(source: .simplified, target: .taiwan, phrases: preference)
+      current.applyPreview(choice)
+      precondition(current.official == official)
+      let expectedPreference = choice.offersPhrases ? choice.phrases : preference
+      precondition(current.phrases == expectedPreference, "Preview must preserve an unavailable phrase preference")
+      current.select(source: .simplified)
+      current.target = .taiwan
+      precondition(current.official == (expectedPreference == .taiwan ? .s2twp : .s2tw))
+    }
+  }
+  let service = ChineseConversionService.shared
+  let sample = "鼠标裏面・舊字體 e\u{301} 🧑🏽‍💻\0\r\n"
+  let padding = ChineseConversionService.previewByteLimit - sample.utf8.count
+  let input = sample + String(repeating: "a", count: padding)
+  let rows = try await service.preview(input)
+  precondition(rows.map(\.configuration) == ChineseConverter.Configuration.allCases)
+  for row in rows {
+    let expected = try await service.convert(input, configuration: row.configuration)
+    precondition(row.text.utf8.elementsEqual(expected.utf8))
+  }
+  do {
+    _ = try await service.preview(input + "a")
+    preconditionFailure("An oversized preview must be rejected as a whole")
+  } catch ChineseConversionService.PreviewError.inputTooLarge {}
+  let longDraft = input + sample
+  let suffixRange = NSRange(location: input.utf16.count, length: sample.utf16.count)
+  let selected = try await service.preview(longDraft, selection: suffixRange)
+  for row in selected {
+    let expected = try await service.convert(sample, configuration: row.configuration)
+    precondition(row.text.utf8.elementsEqual(expected.utf8))
+  }
+  do {
+    _ = try await service.preview(longDraft, selection: NSRange(location: 0, length: 0))
+    preconditionFailure("A caret compares the whole draft")
+  } catch ChineseConversionService.PreviewError.inputTooLarge {}
+  let cancelled = Task {
+    withUnsafeCurrentTask { $0?.cancel() }
+    return try await service.preview(sample)
+  }
+  do {
+    _ = try await cancelled.value
+    preconditionFailure("A cancelled preview must not return rows")
+  } catch is CancellationError {}
+  print("PASS: all preview rows match individual conversions at 16 KiB, including NUL and Unicode; over-limit and cancelled previews return no rows")
 }
