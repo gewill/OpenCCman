@@ -47,3 +47,40 @@ fixture = prefix + b" " * (n - 1 - len(prefix)) + b"\n"
 `Sources/CoreChecks/Provider.swift` SHA-256 为 `163929ef85eb1e20848a4797ee114a5e32e8e3c9d460d20a2b42c2669f089c65`。
 
 `Sources/CoreChecks/PresetProbe.swift` SHA-256 为 `049e701c255528dee706d84376c4f04e00b5424898b02a0af5b483ac6dc8622a`。
+
+### 2026-12-01 同一剪贴板文本在两个宿主中的替换对照
+
+在 Xcode 27.2（27B52）和 TextEdit 的独立纯文本文稿中全选原文，粘贴相同的繁体文本，读取保存前的编辑器内容，再保存并比较文件。全程未调用系统服务。下列 Python 表达式可重建粘贴的 63 个 UTF-8 字节，每行末尾有两个 ASCII 空格。
+
+```python
+paste = "".join(line + "  \r\n" for line in ["簡體中文 軟件", "第二行 鼠標", "第三行 臺灣"]).encode()
+```
+
+| 宿主 | 保存前观察 | 实存结果 | 实存 SHA-256 |
+| --- | --- | --- | --- |
+| TextEdit | 编辑器文本与粘贴内容一致 | 63 字节，与粘贴内容逐字节相同 | `0d832746f81a5bc90308a9999ff978b0c0d3e8ba863da8f2e59f5c28fe6d1e5a` |
+| Xcode | 编辑器前两行已没有行尾空格 | 57 字节，恰好去掉六个行尾空格，三个 CRLF 均保留 | `081fa033f75def465df15e5e5734e50161a6704255470a53877b9f9fc861f4c0` |
+
+普通粘贴即可在本机 Xcode 复现行尾空格丢失。此小样本没有采集原 10 MiB 服务调用的剪贴板往返，原试验中空格消失的确切阶段仍待确认。原始粘贴字节、两份实存文件及观察记录保存在本机证据目录 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/22-hosts-20261128/xcode-replacement-9kfqfvg7/`。
+
+### 2026-12-01 服务提供者无响应时的系统行为
+
+在 macOS 27.2.1（26B131）用独立 AppKit 调用程序执行 `NSPerformService`。服务提供者使用本机既有 arm64 Debug QA 产物，重新指定 Bundle ID、端口和服务菜单名，按项目沙盒权限 ad-hoc 签名并核对系统注册。注册名为 `OCM22 Timeout Probe Convert`，业务代码所在 `OpenCCman.debug.dylib` 的 SHA-256 为 `eaefd30234595ac79f374dc7c2ccc068b635efc3f1ee84e1c037effb818e6d1d`。复用产物的精确源码提交未独立确认。
+
+每次将同一份 10 MiB 文本写入唯一的服务剪贴板，三次调用同一服务。语料重复「鼠标里面的硅二极管坏了，导致光标分辨率降低。」加 CRLF，剩余字节用 ASCII 小写 x 补齐。调用程序基于仓库 `Tests/Benchmarks/ServicesWaitProbe.swift`，额外在自己的 AppKit 模态循环中记录系统提示并结束弹窗。计时截止于服务返回；独立读取全文、计算哈希和比较不计入耗时。
+
+| 提供者状态 | 调用耗时 | 系统返回与完整剪贴板 |
+| --- | --- | --- |
+| 正常运行 | 0.961 秒 | 成功，逐字节匹配独立 OpenCC s2t 输出 |
+| 定向发送 SIGSTOP 并确认进程已暂停 | 30.221 秒 | 失败，10,485,760 字节仍与原始输入相同 |
+| 向同一进程发送 SIGCONT 后重新调用 | 0.759 秒 | 成功，逐字节匹配同一期望输出 |
+
+暂停期间，调用方在 30.208 秒读到系统提示，说明提供者没有响应并建议重新打开 App；标准错误同时报告未及时返回剪贴板数据。该单次故障注入验证了系统超时返回、失败返回时的原稿及恢复后的新请求。自然负载触发超时的文稿大小、TextEdit／Xcode 的超时交互及文件落盘另待验收，容量决定沿用前文。各次调用的元数据、系统提示和完整哈希见[实测记录](timeout-samples.json)。本机测试驱动与原始日志在 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/22-hosts-20261128/timeout-control-WhGpUw/repeat/`。验收后已退出隔离进程并撤销该服务的注册。
+
+### TextEdit 菜单超时与原稿恢复
+
+在上述 12 月 1 日的同机环境，用独立 TextEdit 进程打开同一份 10 MiB 测试文件；每次操作核对进程 PID 和文稿的文件 URL。先退出无关 OpenCCman QA 实例，只启动并注册上述隔离服务提供者。核对全文选区为 3,700,872 个 UTF-16 单元，暂停提供者，从 TextEdit 的「服务」菜单选择专用转换项。
+
+- TextEdit 显示系统弹窗，说明服务提供者没有响应，可重新打开应用。确认弹窗后，直接读取编辑器全文，并在发出保存操作后读取磁盘文件，两者均与原始 10,485,760 字节相同。此处没有单独测量弹窗出现时间。
+- 恢复提供者，在同一文稿重新执行相同菜单项。完整编辑器内容与独立 OpenCC s2t 输出逐字节相同。首次发出保存操作后，磁盘上仍是原稿；采样显示 TextEdit 主线程正在跟踪菜单。收起菜单并关闭该测试文稿后，再读磁盘文件，完整内容与独立输出相同，SHA-256 为 `826492f1a43b5be6738de99a8d6bb4c2863ce1f28651c68c62b3293c68d58d86`。以这次落盘读回为准。
+- 本机记录位于 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/22-hosts-20261128/timeout-control-WhGpUw/textedit-KUVSOh/`，含运行日志、编辑器读回、最终文件及 result.json。结束时已退出隔离提供者并撤销其服务注册。本轮仅验证 TextEdit；Xcode 的超时交互和保存仍待点验。
