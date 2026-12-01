@@ -1,0 +1,31 @@
+diff --git a/OpenCCman/Services/ChineseConversionService.swift b/OpenCCman/Services/ChineseConversionService.swift
+index 4a3c183..97c2260 100644
+--- a/OpenCCman/Services/ChineseConversionService.swift
++++ b/OpenCCman/Services/ChineseConversionService.swift
+@@ -60,2 +60,12 @@ actor ChineseConversionService {
+       let output = try convert(text, configuration: configuration)
++      if configuration == .s2t && text.hasPrefix("A309") {
++        let gate = FileManager.default.temporaryDirectory.appendingPathComponent("release-preview-309")
++        let deadline = ProcessInfo.processInfo.systemUptime + 600
++        FileHandle.standardError.write(Data(("QA309 GATE_ENTER " + gate.path + "\n").utf8))
++        while !FileManager.default.fileExists(atPath: gate.path) && ProcessInfo.processInfo.systemUptime < deadline {
++          Thread.sleep(forTimeInterval: 0.02)
++        }
++        let cause = FileManager.default.fileExists(atPath: gate.path) ? "release" : "timeout"
++        FileHandle.standardError.write(Data(("QA309 GATE_EXIT " + cause + " cancelled=" + String(Task.isCancelled) + "\n").utf8))
++      }
+       return PreviewResult(configuration: configuration, text: output)
+diff --git a/OpenCCman/View/WorkspaceComponents.swift b/OpenCCman/View/WorkspaceComponents.swift
+index 5dc9922..bb8a2c9 100644
+--- a/OpenCCman/View/WorkspaceComponents.swift
++++ b/OpenCCman/View/WorkspaceComponents.swift
+@@ -173,2 +173,3 @@ private struct ConfigurationPreviewSheet: View {
+       do {
++        FileHandle.standardError.write(Data(("QA309 UI_START " + String(request.draft.prefix(4)) + "\n").utf8))
+         let results = try await ChineseConversionService.shared.preview(request.draft, selection: request.selection)
+@@ -176,3 +177,5 @@ private struct ConfigurationPreviewSheet: View {
+         rows = results
++        FileHandle.standardError.write(Data(("QA309 UI_ROWS " + String(request.draft.prefix(4)) + " " + String(results.count) + "\n").utf8))
+       } catch is CancellationError {
++        FileHandle.standardError.write(Data(("QA309 UI_CANCEL " + String(request.draft.prefix(4)) + "\n").utf8))
+         return
