@@ -9,8 +9,13 @@ struct HistoryEntry: Codable, Identifiable, Sendable {
   var source: String { String(decoding: sourceBytes, as: UTF8.self) }
   var result: String { String(decoding: resultBytes, as: UTF8.self) }
   var excerpt: String {
-    // Decode only the visible prefix; a single entry may span several MiB.
-    String(String(decoding: sourceBytes.prefix(324), as: UTF8.self).prefix(80))
+    let byteLimit = 324
+    // Four bytes include the next complete UTF-8 scalar at the cutoff. This
+    // tells Swift whether the last character continues beyond the byte limit.
+    let sample = String(decoding: sourceBytes.prefix(byteLimit + 4), as: UTF8.self)
+    var preview = sample.prefix(80)
+    while preview.utf8.count > byteLimit { preview.removeLast() }
+    return preview.isEmpty && !sourceBytes.isEmpty ? "…" : String(preview)
   }
   var payloadBytes: Int { sourceBytes.count + resultBytes.count }
   private let sourceStandard: String

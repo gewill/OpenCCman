@@ -10,6 +10,30 @@ enum ConversionHistoryChecks {
     func snapshot(_ source: String, _ result: String) -> ConversionDiffSnapshot<ConversionConfiguration> {
       ConversionDiffSnapshot(source: source, result: result, configuration: config)
     }
+    let developer = "👩🏽‍💻"
+    let family = "👨‍👩‍👧‍👦"
+    let emojiPrefix = String(repeating: developer, count: 21)
+    let combiningPrefix = emojiPrefix + "12345678"
+    let excerpts = [
+      (String(repeating: developer, count: 60), emojiPrefix),
+      (String(repeating: family, count: 60), String(repeating: family, count: 12)),
+      (combiningPrefix + "e\u{301}后文", combiningPrefix),
+      (combiningPrefix + "\r\n后文", combiningPrefix),
+      (emojiPrefix + "12345🇹🇼后文", emojiPrefix + "12345"),
+      (emojiPrefix + "123456789继续", emojiPrefix + "123456789"),
+      (String(repeating: "繁", count: 81), String(repeating: "繁", count: 80)),
+      ("原文含�与e\u{301}", "原文含�与e\u{301}"),
+      ("e" + String(repeating: "\u{301}", count: 1000), "…"),
+      ("", "")
+    ]
+    for (source, expected) in excerpts {
+      let entry = HistoryEntry(snapshot(source, source), date: Date())
+      let data = try PropertyListEncoder().encode(entry)
+      let restored = try PropertyListDecoder().decode(HistoryEntry.self, from: data)
+      precondition(restored.excerpt.utf8.elementsEqual(expected.utf8), "History excerpt split a character")
+      precondition(restored.source.utf8.elementsEqual(source.utf8))
+      precondition(restored.result.utf8.elementsEqual(source.utf8))
+    }
     let now = Date()
     let empty = try store.update(.refresh, now: now)
     precondition(empty.entries.isEmpty && !FileManager.default.fileExists(atPath: temp.path))
