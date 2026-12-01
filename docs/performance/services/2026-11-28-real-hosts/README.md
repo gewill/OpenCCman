@@ -62,3 +62,17 @@ paste = "".join(line + "  \r\n" for line in ["簡體中文 軟件", "第二行 �
 | Xcode | 编辑器前两行已没有行尾空格 | 57 字节，恰好去掉六个行尾空格，三个 CRLF 均保留 | `081fa033f75def465df15e5e5734e50161a6704255470a53877b9f9fc861f4c0` |
 
 普通粘贴即可在本机 Xcode 复现行尾空格丢失。此小样本没有采集原 10 MiB 服务调用的剪贴板往返，原试验中空格消失的确切阶段仍待确认。原始粘贴字节、两份实存文件及观察记录保存在本机证据目录 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/22-hosts-20261128/xcode-replacement-9kfqfvg7/`。
+
+### 2026-12-01 服务提供者无响应时的系统行为
+
+在 macOS 27.2.1（26B131）用独立 AppKit 调用程序执行 `NSPerformService`。服务提供者使用本机既有 arm64 Debug QA 产物，重新指定 Bundle ID、端口和服务菜单名，按项目沙盒权限 ad-hoc 签名并核对系统注册。注册名为 `OCM22 Timeout Probe Convert`，业务代码所在 `OpenCCman.debug.dylib` 的 SHA-256 为 `eaefd30234595ac79f374dc7c2ccc068b635efc3f1ee84e1c037effb818e6d1d`。复用产物的精确源码提交未独立确认。
+
+每次将同一份 10 MiB 文本写入唯一的服务剪贴板，三次调用同一服务。语料重复「鼠标里面的硅二极管坏了，导致光标分辨率降低。」加 CRLF，剩余字节用 ASCII 小写 x 补齐。调用程序基于仓库 `Tests/Benchmarks/ServicesWaitProbe.swift`，额外在自己的 AppKit 模态循环中记录系统提示并结束弹窗。计时截止于服务返回；独立读取全文、计算哈希和比较不计入耗时。
+
+| 提供者状态 | 调用耗时 | 系统返回与完整剪贴板 |
+| --- | --- | --- |
+| 正常运行 | 0.961 秒 | 成功，逐字节匹配独立 OpenCC s2t 输出 |
+| 定向发送 SIGSTOP 并确认进程已暂停 | 30.221 秒 | 失败，10,485,760 字节仍与原始输入相同 |
+| 向同一进程发送 SIGCONT 后重新调用 | 0.759 秒 | 成功，逐字节匹配同一期望输出 |
+
+暂停期间，调用方在 30.208 秒读到系统提示，说明提供者没有响应并建议重新打开 App；标准错误同时报告未及时返回剪贴板数据。该单次故障注入验证了系统超时返回、失败返回时的原稿及恢复后的新请求。自然负载触发超时的文稿大小、TextEdit／Xcode 的超时交互及文件落盘另待验收，容量决定沿用前文。各次调用的元数据、系统提示和完整哈希见[实测记录](timeout-samples.json)。本机测试驱动与原始日志在 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/22-hosts-20261128/timeout-control-WhGpUw/repeat/`。验收后已退出隔离进程并撤销该服务的注册。
