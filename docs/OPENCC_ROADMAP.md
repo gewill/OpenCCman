@@ -17,7 +17,7 @@
 ### 选择合适的转换配置
 
 - [#309](https://github.com/gewill/OpenCCman/issues/309) 基于 #305 对同一段原文预览多配置结果并可选用配置；所有用户均可免费预览，预览及选用配置不扣主页次数。点击主页「转换」时沿用已有计次规则。
-- [#306](https://github.com/gewill/OpenCCman/issues/306) 基于 #302、#305，在来源与目标中提供日文新旧汉字字形互转，沿用四个快捷预设。
+- [#306](https://github.com/gewill/OpenCCman/issues/306) 基于 #302、#305，在来源与目标中提供日文新旧汉字字形互转，沿用四个快捷预设。 [iPhone 与 iPad 工作区实测](validation/issue-306-japanese/mobile-workspace-20261202.md)
 
 ### 结果校对与本地历史
 
