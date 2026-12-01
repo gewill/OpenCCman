@@ -26,6 +26,22 @@ are grouped with the later 1.1 source snapshot rather than assigned release date
   ([#305](https://github.com/gewill/OpenCCman/issues/305)).
 - Settings › Show OpenCC Configuration Names shows the configuration, such as
   `s2twp`, under the conversion options. It is off by default.
+- Convert Japanese kanji between old forms (Kyūjitai) and modern forms
+  (Shinjitai) in the source and target settings. For example, `舊字體を學ぶ`
+  becomes `旧字体を学ぶ`. [#306](https://github.com/gewill/OpenCCman/issues/306)
+- **Compare Configurations** previews a draft or a selected passage of up to
+  16 KiB of UTF-8 text with all 16 configurations. Previewing and choosing a
+  configuration are free and use no daily conversions. Click Convert to apply
+  it to the draft under the usual allowance.
+  [#309](https://github.com/gewill/OpenCCman/issues/309)
+- **Text from Image** reads text from a PNG, JPEG or HEIC file. Review and
+  edit the recognized text before sending it to the workspace for conversion.
+  [#30](https://github.com/gewill/OpenCCman/issues/30)
+- **Conversion History** is off by default. Turn it on to save the source,
+  result and settings of successful workspace conversions on this device.
+  Restore an entry, delete it or clear the list. The app keeps up to 20
+  entries within 10 MiB total and removes expired entries after seven days
+  when it runs. [#28](https://github.com/gewill/OpenCCman/issues/28)
 
 ### Changed
 
@@ -40,6 +56,12 @@ are grouped with the later 1.1 source snapshot rather than assigned release date
   every option fits in portrait.
 - On Mac, shortcut settings explain how the system alert volume affects sounds
   you may hear when replacing selected text.
+- After an interrupted large-file or batch conversion on Mac, the workspace
+  can show where to check for temporary text in Finder. Dismissing the notice
+  clears the saved path. [#217](https://github.com/gewill/OpenCCman/issues/217)
+- Mac Services help explains how to use Import TXT when a large selection
+  times out or the original file’s trailing spaces need to be preserved.
+  [#22](https://github.com/gewill/OpenCCman/issues/22)
 
 ### Fixed
 
