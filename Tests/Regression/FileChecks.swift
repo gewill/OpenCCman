@@ -7,6 +7,7 @@ import OpenCC
   let presets: [(ConversionConfiguration.Preset, Configuration)] = [
     (.simplified, .t2s), (.traditional, .s2t), (.taiwan, .s2twp), (.hongKong, .s2hk)
   ]
+  precondition(presets.count == ConversionConfiguration.Preset.allCases.count)
   for (preset, expected) in presets {
     precondition(preset.configuration.official == expected)
     precondition(preset.configuration.preset == preset)
@@ -19,6 +20,8 @@ import OpenCC
     .openCC: [.simplified: (.t2s, nil), .taiwan: (.t2tw, nil), .hongKong: (.t2hk, nil)],
     .taiwan: [.simplified: (.tw2s, .tw2sp), .openCC: (.tw2t, nil)],
     .hongKong: [.simplified: (.hk2s, .hk2sp), .openCC: (.hk2t, nil)],
+    .kyujitai: [.shinjitai: (.t2jp, nil)],
+    .shinjitai: [.kyujitai: (.jp2t, nil)],
   ]
   var offered = Set<Configuration>()
   for source in ConversionConfiguration.Standard.allCases {
@@ -45,8 +48,9 @@ import OpenCC
       }
     }
   }
-  precondition(offered.count == 14 && !offered.contains(.t2jp) && !offered.contains(.jp2t), "Fourteen official configurations, no Japanese")
-  precondition(ConversionConfiguration(official: .t2jp) == nil && ConversionConfiguration(official: .jp2t) == nil)
+  precondition(offered == Set(Configuration.allCases))
+  precondition(ConversionConfiguration.defaultTarget(for: .kyujitai) == .shinjitai)
+  precondition(ConversionConfiguration.defaultTarget(for: .shinjitai) == .kyujitai)
   precondition(ConversionConfiguration.defaultTarget(for: .simplified) == .openCC)
   for source in [ConversionConfiguration.Standard.openCC, .taiwan, .hongKong] {
     precondition(ConversionConfiguration.defaultTarget(for: source) == .simplified)
@@ -106,6 +110,8 @@ import OpenCC
     (.hk2sp, "滑鼠裡面的軟體，著衣與衞生紙。", "鼠标里面的软体，著衣与卫生纸。"),
     (.s2hk, simplifiedSample, "鼠標裏面的軟件和打印機，用的是信息技術。"),
     (.s2hkp, simplifiedSample, "滑鼠裏面的軟件和打印機，用的是信息技術。"),
+    (.t2jp, "圖書館で舊字體を學ぶ。國と體、發と髮。", "図書館で旧字体を学ぶ。国と体、発と髪。"),
+    (.jp2t, "図書館で旧字体を学ぶ。国と体、発と髪。", "圖書館で舊字體を學ぶ。國と體、發と髮。"),
     // New with #305.
     (.t2tw, "鼠標裏面的衞生紙和著衣，爲了綫上的麪包。", "鼠標裡面的衞生紙和著衣，為了綫上的麵包。"),
     (.t2hk, "鼠標裏面的衞生紙和著衣，爲了綫上的麪包。", "鼠標裏面的衞生紙和著衣，為了綫上的麪包。"),
@@ -114,7 +120,7 @@ import OpenCC
   ]
   for (configuration, input, expected) in outputs {
     let output = try ChineseConversionService.convertSynchronously(input, configuration: configuration)
-    precondition(output == expected, "\(configuration) converts like the official command-line tool")
+    precondition(output.utf8.elementsEqual(expected.utf8), "\(configuration) converts like the official command-line tool")
   }
 
   // iOS job records: earlier configurations keep their option bits, so earlier
@@ -234,6 +240,11 @@ import OpenCC
   precondition(model.configuration.official == .t2hk && model.selectedPreset == nil, "OpenCC Traditional to Hong Kong is t2hk")
   model.conversion.select(source: .hongKong)
   precondition(model.conversion.target == .simplified, "Hong Kong → Hong Kong falls back to Simplified")
+  model.conversion.select(source: .kyujitai)
+  precondition(model.configuration.official == .t2jp && model.selectedPreset == nil)
+  model.swapConversion()
+  await Task.yield()
+  precondition(model.configuration.official == .jp2t && ConversionConfiguration.saved == model.configuration)
   model.applyPreset(.simplified)
   precondition(model.configuration.official == .t2s && model.selectedPreset == .simplified)
   await Task.yield()
@@ -248,7 +259,7 @@ import OpenCC
   _ = try await ChineseConversionService.shared.convert("", configuration: .t2s)
   await Task.yield()
   precondition(model.inputText == fixtures.last! && model.resultText.isEmpty && !model.isLoading)
-  print("PASS: source × target: 10 pairs give the 14 official configurations, invalid targets fall back, swap and new sources; 72 pre-#305 settings migrate once (OpenCC + Taiwan phrases → s2twp); t2tw/t2hk/tw2t/hk2t match OpenCC 1.4.2; iOS job record codes; presets, UTF-8/BOM/Unicode/NUL files, size limit, invalid input, cancellation and import replacement")
+  print("PASS: source × target: 12 pairs give all 16 official configurations, invalid targets fall back, swap and new sources; 72 pre-#305 settings migrate once (OpenCC + Taiwan phrases → s2twp); t2tw/t2hk/tw2t/hk2t match OpenCC 1.4.2; iOS job record codes; presets, UTF-8/BOM/Unicode/NUL files, size limit, invalid input, cancellation and import replacement")
 }
 
 @MainActor private func waitForImport(_ model: HomeViewModel) async {
