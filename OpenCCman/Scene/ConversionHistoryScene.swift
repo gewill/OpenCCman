@@ -29,7 +29,7 @@ struct ConversionHistoryScene: View {
           Text("history_policy").appFont(.caption).fixedSize(horizontal: false, vertical: true)
           if history.unavailable {
             Text("history_unavailable")
-            Button("history_retry") { history.refresh() }.appNeumorphicButtonStyle(Capsule())
+            Button("history_retry") { history.retry() }.appNeumorphicButtonStyle(Capsule())
           } else if history.entries.isEmpty {
             Text("history_empty").foregroundColor(.secondary)
           }
