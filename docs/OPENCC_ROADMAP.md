@@ -2,22 +2,22 @@
 
 ## [v2.4 版本排期](https://github.com/gewill/OpenCCman/milestone/4)
 
-以下 13 项归入 v2.4。进度截至 2026-12-02 的 `develop` 提交 `81fa571`。TestFlight 2.4（66）的验收对应较早的 `acaef92`。此后合入的日文汉字字形互转、多配置预览、本地历史和图片取字仍待新的 TestFlight 候选包验收。发版日期另定。
+以下 13 项归入 v2.4。进度截至 2026-12-02 的 `develop` 提交 `81fa571`。TestFlight 2.4（66）的验收对应较早的 `acaef92`。后续合入的改动须用新候选包复验，包括日文汉字字形互转、多配置预览、本地历史、图片取字、Mac 大文件恢复提示和服务菜单的长稿帮助。发版日期另定。
 
 ### 来源与目标转换
 
-- [#305](https://github.com/gewill/OpenCCman/issues/305) **已合入。** 简体、OpenCC 繁体、台湾与香港之间可选 14 个官方配置。iPhone 17 Pro Max 和 Mac 已用 TestFlight 从 2.3（65）覆盖升级到 2.4（66），核对了旧预设与转换输出。实体 iPad 的外接键盘操作仍待验收。[iPhone 升级记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7239879319) · [Mac 升级记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240040015) · [入口对照范围](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240403372)
+- [#305](https://github.com/gewill/OpenCCman/issues/305) **已合入。** 简体、OpenCC 繁体、台湾与香港之间可选 14 个官方配置。iPhone 17 Pro Max 和 Mac 已用 TestFlight 从 2.3（65）覆盖升级到 2.4（66），各核对了一组旧配置及其转换输出。实体 iPad 外接键盘操作与 VoiceOver 体验仍待实测。[iPhone 升级记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7239879319) · [Mac 升级记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240040015) · [入口对照范围](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240403372)
 
 ### 系统入口与文件可靠性
 
-- [#308](https://github.com/gewill/OpenCCman/issues/308) **等待前置验收。** Shortcuts 目前提供四个预设。待 #26 关闭且 #305 的配置稳定后再扩展选择。升级后须用原先保存的捷径直接运行，并与工作区相同配置的输出逐字节比较。[现有动作与系统验收](validation/issue-26-shortcuts/README.md)
-- [#22](https://github.com/gewill/OpenCCman/issues/22) **已验两个真实宿主。** 对无行尾空格、有末尾 LF 的 10 MiB 稿件，TextEdit 和 Xcode 各三次保存都与 OpenCC 参照逐字节一致。Xcode 对含行尾空格的样本有改写。保留现有服务容量策略，帮助页推荐长稿或格式敏感稿件走文件转换。已测两宿主超时后的重试，TextEdit 在提供者恢复后、主动重试前的多时点观察仍待补齐。[等待时间与实存文件](performance/services/2026-11-28-real-hosts/README.md) · [超时记录](performance/services/2026-11-28-real-hosts/late-reply.md)
-- [#217](https://github.com/gewill/OpenCCman/issues/217) **恢复提示已合入。** 本机开发签名沙盒 App 在写入中和提交前强退后均保住原稿与已有目标。Sequoia 副本的提交前断电和重试由服务探针验证。转换中移除 iCloud 稿件本机下载的请求被系统拒绝，转换继续完成。物理拔盘、实际读取中被驱逐及服务端下载失败仍缺实测。[写入中强退](validation/issue-217-force-kill/recovery-notice-20261201.md) · [提交前强退](validation/issue-217-force-kill/signed-before-commit-20261202.md) · [虚拟断电](validation/issue-217-force-kill/vm-power-loss-20261201.md) · [iCloud 驱逐请求](validation/issue-217-force-kill/icloud-active-eviction-20261202.md)
+- [#308](https://github.com/gewill/OpenCCman/issues/308) **等待前置验收。** Shortcuts 目前提供四个预设。待 #26 关闭且 #305 的配置稳定后再扩展选择，并更新服务菜单与帮助说明。升级后须用原先保存的捷径直接运行，并与工作区相同配置的输出逐字节比较。[现有动作与系统验收](validation/issue-26-shortcuts/README.md)
+- [#22](https://github.com/gewill/OpenCCman/issues/22) **已验两个真实宿主。** 对无行尾空格、有末尾 LF 的 10 MiB 稿件，TextEdit 和 Xcode 各三次保存都与 OpenCC 参照逐字节一致。Xcode 对含行尾空格的样本有改写。保留现有服务容量策略，帮助页推荐长稿或格式敏感稿件走文件转换。暂停测试服务提供者后，已在两个宿主触发超时并验证重试。TextEdit 在提供者恢复后、主动重试前的多时点观察仍待补齐。自然负载导致的超时和最低 macOS 尚未验证。[等待时间与实存文件](performance/services/2026-11-28-real-hosts/README.md) · [超时记录](performance/services/2026-11-28-real-hosts/late-reply.md)
+- [#217](https://github.com/gewill/OpenCCman/issues/217) **恢复提示已合入。** 本机开发签名沙盒 App 在写入中和提交前强退后均保住原稿与已有目标，提交前实验所用包的精确源码提交未核实。服务探针验证了 Sequoia 副本断电重试和源卷／目标卷逻辑卸载。目标卷改挂到其他位置时需按卷内相对路径寻找残留。iCloud 拒绝了读取中移除下载的请求。物理拔盘、沙盒 App 在外卷重挂后的提示、读取中实际被驱逐及服务端下载失败仍待验收。[写入中强退](validation/issue-217-force-kill/recovery-notice-20261201.md) · [提交前强退](validation/issue-217-force-kill/signed-before-commit-20261202.md) · [虚拟断电](validation/issue-217-force-kill/vm-power-loss-20261201.md) · [卷断连与重挂](validation/issue-217-force-kill/volume-detach-20261201.md) · [iCloud 驱逐请求](validation/issue-217-force-kill/icloud-active-eviction-20261202.md)
 
 ### 选择合适的转换配置
 
-- [#309](https://github.com/gewill/OpenCCman/issues/309) **已合入。** 可用选区或全文预览多种配置。预览与选用对所有用户免费，点击主页「转换」沿用现有计次规则。Mac 隔离包已实测免费次数耗尽后仍能预览并选用。[工作区验收](validation/issue-309-preview/README.md) · [额度耗尽实测](validation/issue-309-preview/exhausted-quota-20261202.md)
-- [#306](https://github.com/gewill/OpenCCman/issues/306) **已合入。** 来源与目标支持日文新旧汉字字形互转，四个快捷预设保留。iPhone 与 iPad 模拟器均已从工作区实际转换并复制结果，与官方配置对照。[移动工作区双向验收](validation/issue-306-japanese/mobile-workspace-20261202.md)
+- [#309](https://github.com/gewill/OpenCCman/issues/309) **已合入。** 可用选区或全文预览多种配置。预览与选用对所有用户免费，点击主页「转换」沿用现有计次规则。Mac 英文 Debug 隔离包已实测免费次数耗尽后仍能预览并选用。[工作区验收](validation/issue-309-preview/README.md) · [额度耗尽实测](validation/issue-309-preview/exhausted-quota-20261202.md)
+- [#306](https://github.com/gewill/OpenCCman/issues/306) **已合入。** 来源与目标支持日文新旧汉字字形互转，四个快捷预设保留。三语说明将功能限定为汉字字形转换，保留原文语言。iPhone 与 iPad 模拟器均已从工作区实际转换并复制结果，与官方配置对照。[移动工作区双向验收](validation/issue-306-japanese/mobile-workspace-20261202.md)
 
 ### 结果校对与本地历史
 
@@ -26,8 +26,8 @@
 
 ### 大文件容量扩展
 
-- [#268](https://github.com/gewill/OpenCCman/issues/268) **1 GiB 实验入口已实现，正式开关关闭。** 移动端常规 100 MiB 入口已开放，#260 继续跟踪已接受的真机验收风险。先完成 #260 的 100 MiB 容量验收，再在低内存 iPhone 与实体 iPad 上验证扩容候选的逐任务确认、完整输出及资源占用，据实决定可开放的上限。[开放常规入口的决定](https://github.com/gewill/OpenCCman/pull/311) · [当前开关](../OpenCCman/Services/MobileFileRuntime.swift) · [候选验收与待测矩阵](validation/issue-268-mobile-gib/README.md)
-- [#269](https://github.com/gewill/OpenCCman/issues/269) **2／4／8 GiB 实验入口已实现，正式开关关闭。** Mac 常规上限为 1 GiB。服务层已有分档文件结果。待 #260 完成，结合 #217 的中断证据，补低内存 Mac、正式签名包与外接存储验收后再定上限。[候选说明](validation/mac-experimental-capacity-2026-10-02/README.md) · [服务层矩阵](validation/mac-experimental-capacity-2026-10-02/matrix/README.md)
+- [#268](https://github.com/gewill/OpenCCman/issues/268) **1 GiB 实验入口已实现，正式开关关闭。** 移动端常规 100 MiB 入口已开放，#260 继续跟踪已接受的真机验收风险。先完成 #260 的 100 MiB 容量验收，再在低内存 iPhone 与实体 iPad 上验证扩容候选的逐任务确认、完整输出及资源占用，据实决定可开放的上限。[开放常规入口的决定](https://github.com/gewill/OpenCCman/pull/311) · [当前开关](../OpenCCman/Services/MobileFileRuntime.swift) · [10 月 1 日候选记录与待测矩阵](validation/issue-268-mobile-gib/README.md)
+- [#269](https://github.com/gewill/OpenCCman/issues/269) **2／4／8 GiB 实验入口已实现，正式开关关闭。** Mac 常规上限为 1 GiB。2／4／8 GiB 为测试档位，服务层已有分档文件结果。待 #260 完成，结合 #217 的中断证据，补低内存 Mac、正式签名包与外接存储验收后再定上限。[候选说明](validation/mac-experimental-capacity-2026-10-02/README.md) · [服务层矩阵](validation/mac-experimental-capacity-2026-10-02/matrix/README.md)
 
 ### 图片输入与词库评估
 
