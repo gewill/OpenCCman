@@ -7,16 +7,20 @@
 ## 1 GiB 后续候选（2026-10-01）
 
 维护者要求开始 #268，已独立实现逐任务二次确认的 1 GiB 开发候选，见[技术与验收记录](validation/issue-268-mobile-gib/README.md)。
-该候选不改变本文 100 MiB 验收范围；#260 尚未关闭，真实 iPad 当前不可用。移动端常规入口与实验性容量的两个生产开关均保持关闭。
+该候选不改变本文 100 MiB 验收范围。2026-10-01 的候选记录中，真实 iPad 当时不可用、两个生产开关均关闭；这是历史状态。当前入口见下一节，1 GiB 实验开关仍关闭。
 下文为 100 MiB 方案及其历史基线，不能据此把 1 GiB 视为已发布或已完成真机验收。
 
 ## 当前事实和发布边界
 
-以集成基线 `9daa9c77eea9d9fb6b0952b63772d4f68baf3bfd` 为准：
+2026-12-02 核对 `develop` `bbe58ea901b3dc803835111ca9d9244b059f0514`：[`MobileFileRuntime`](../OpenCCman/Services/MobileFileRuntime.swift) 的 `productionEnabled=true`、`experimentalCapacityEnabled=false`。普通编辑器仍限制为 10 MiB；Pro 可从系统选择器导入 >10 MiB、≤100 MiB 的单个 TXT，直接转换并保存；当前生产路径拒绝 >100 MiB，1 GiB 仅为未开放的实验候选。
+
+[#311](https://github.com/gewill/OpenCCman/pull/311) 记录了维护者接受 #260 剩余风险并将 100 MiB 入口纳入 2.2 候选的决定。开关启用不等于 #260 完整验收通过；真实 iPad、整 App physical footprint、完整配置／语料与故障矩阵仍按 [#260 验收清单](validation/issue-260-mobile-capacity/ACCEPTANCE.md)跟踪。该清单及 [#268 候选记录](validation/issue-268-mobile-gib/README.md)中的关闭开关描述对应各自注明日期，不代表当前运行时值。此处核对源码和集成记录，不新增签名包或线上验收结论。
+
+以下引擎与原方案依据保留集成基线 `9daa9c77eea9d9fb6b0952b63772d4f68baf3bfd`：
 
 - 应用部署下限为 iOS/iPadOS 15、macOS 12。SwiftyOpenCC 固定 `f5ba852583e1fce34889da71f21a644359abe398`，OpenCC 核心 `025f371dc76b598d77384fbdab90c937471844d8`（1.4.2）。
 - `makeStream()` 没有 Mac 平台限制。它保留 UTF-8、词组匹配、归一化、转换链及 IDS 上下文，不能由逐行或每块独立整篇转换替代。
-- 移动端目前仍拒绝超过 10 MiB 的导入。Mac 已开放单个大文件直接转换/保存，输入上限 1 GiB。旧验收文档中的 `productionEnabled=false` 是历史候选状态，不代表当前源码。
+- 原方案基线中的移动端入口尚未开放；当前容量按上文运行时开关执行。Mac 单个大文件直接转换/保存的常规输入上限仍为 1 GiB。
 - [Mac 流式记录](validation/large-file-streaming/README.md)有 100 MiB/1 GiB 正确性与内存测量，但只测特定配置和 Mac 服务；不是移动端整 App 的容量证据。
 - [#217 强退探针](validation/issue-217-force-kill/README.md)证明源和旧目标受保护，同时证明 staging 会残留。移动端必须实现自身作业清理，不能依靠 `defer` 或系统清扫。
 
