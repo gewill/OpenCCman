@@ -151,14 +151,17 @@ final class ConversionHistory: ObservableObject {
     directory: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
       .appendingPathComponent(Bundle.main.bundleIdentifier ?? "OpenCCman").appendingPathComponent("ConversionHistory"))
   private let archive: HistoryArchive
-  private let queue = DispatchQueue(label: "OpenCCman.conversion-history", qos: .utility)
+  private let queue: DispatchQueue
+  private var stateRevision = 0
+  private var pendingOptIn: Bool?
   private var expiry: Task<Void, Never>?
   @Published private(set) var enabled: Bool
   @Published private(set) var entries: [HistoryEntry] = []
   @Published private(set) var unavailable = false
   private(set) var consent: UUID?
 
-  init(directory: URL) {
+  init(directory: URL, queue: DispatchQueue = DispatchQueue(label: "OpenCCman.conversion-history", qos: .utility)) {
+    self.queue = queue
     archive = HistoryArchive(directory: directory)
     enabled = archive.recordingEnabled
     consent = enabled ? UUID() : nil
@@ -166,10 +169,13 @@ final class ConversionHistory: ObservableObject {
 
   func setEnabled(_ on: Bool) {
     guard enabled != on else { return }
+    stateRevision += 1
     do { try archive.saveOptIn(on) }
-    catch { unavailable = true; return }
+    catch { pendingOptIn = on; unavailable = true; return }
+    pendingOptIn = nil
     consent = on ? UUID() : nil
     enabled = on
+    refresh()
   }
 
   func record(_ snapshot: ConversionDiffSnapshot<ConversionConfiguration>, consent original: UUID?,
@@ -178,11 +184,19 @@ final class ConversionHistory: ObservableObject {
     submit(.append(snapshot, Date()), notice: notice)
   }
 
+  /// Only an explicit retry repeats a failed consent choice. Automatic refreshes
+  /// may reload entries, but must neither change the choice nor hide its error.
+  func retry() {
+    if let pendingOptIn { setEnabled(pendingOptIn) }
+    else { refresh() }
+  }
+
   func refresh() { submit(.refresh) }
   func remove(_ id: UUID) { submit(.remove(id)) }
   func clear() { submit(.clear) }
 
   private func submit(_ change: HistoryArchive.Change, notice: ((String) -> Void)? = nil) {
+    let revision = stateRevision
     queue.async { [archive] in
       let result = Result { try archive.update(change, now: Date()) }
       DispatchQueue.main.async {
@@ -190,7 +204,9 @@ final class ConversionHistory: ObservableObject {
         switch result {
         case .success(let state):
           self.entries = state.entries
-          self.unavailable = false
+          // Keep newer consent-write errors, but still publish accepted archive
+          // changes, notices and expiry scheduling from this completion.
+          if revision == self.stateRevision { self.unavailable = self.pendingOptIn != nil }
           if state.skipped { notice?("history_oversize") }
           if let oldest = state.entries.map(\.date).min() {
             let delay = min(HistoryArchive.lifetime, max(0, oldest.addingTimeInterval(HistoryArchive.lifetime).timeIntervalSinceNow))
