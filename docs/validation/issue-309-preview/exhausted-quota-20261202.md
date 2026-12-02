@@ -1,6 +1,6 @@
 # 免费次数耗尽后仍可预览和选用配置
 
-2026-12-02，在 Mac 原生英文 GUI 中点验。使用干净源码 `40bae5dc5cd2bba1d515f92c6bc340feb49411f4`、Xcode 27.2（27B52）构建的 Debug 2.4（30），隔离标识 `org.gewill.OpenCCman.PreviewQuota309`。本轮不修改产品代码，不使用独立预览编译入口。build.log 记录 BUILD SUCCEEDED，主程序和实际 Debug 动态库摘要已重算核对。
+2026-12-02，在 Apple M4 Pro、macOS 27.2.1（26B131）、arm64 的 Mac 原生英文 GUI 中点验。使用干净源码 `40bae5dc5cd2bba1d515f92c6bc340feb49411f4`、Xcode 27.2（27B52）构建的 Debug 2.4（30），隔离标识 `org.gewill.OpenCCman.PreviewQuota309`。本轮不修改产品代码，不使用独立预览编译入口。build.log 记录 BUILD SUCCEEDED，主程序和实际 Debug 动态库摘要已重算核对。
 
 | 构建身份 | SHA-256 |
 | --- | --- |
@@ -30,6 +30,6 @@
 
 本轮补齐[产品决定](../../OPENCC_ROADMAP.md)：所有用户可免费预览，预览及选用配置不计次，主页转换沿用既有计次规则。[核心回归](../../../Tests/Regression/CoreChecks.swift)另有同一业务边界的模型／服务断言；本记录是 GUI 与偏好读回，不以源码断言代替点验。
 
-实际只验英文 Mac 工作区，没有验简体／繁体界面、iOS/iPadOS、真机、最低系统、分发签名包、VoiceOver、不同字号／缩放／窗口矩阵，也没有覆盖购买／恢复交易。本轮只核对台湾词组一行，不重做 16 项输出矩阵或关闭换稿竞态。未录制视频或取得逐帧时序；GUI 观察和时间对齐偏好仅证明表中场景。#309 保持开放。
+实际只验英文 Mac 工作区，没有验简体／繁体界面、iOS/iPadOS、真机、最低系统、分发签名包、VoiceOver、不同字号／缩放／窗口矩阵，也没有覆盖购买／恢复交易或账户验收。本轮只核对台湾词组一行，不重做 16 项输出矩阵或关闭换稿竞态。未录制视频或取得逐帧时序；GUI 观察和时间对齐偏好仅证明表中场景。#309 保持开放。
 
 原始记录保存在本机证据目录 `ui-evidence/OpenCCman/309-exhausted-preview-20261202`：observations.tsv、preferences.jsonl、stages.json、expected.json、seed.plist、build.log、bundle.txt、source.txt、toolchain.txt 和 binary.sha256。个人绝对路径不纳入仓库。
