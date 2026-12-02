@@ -1,3 +1,4 @@
+import AppKit
 import Combine
 import Foundation
 
@@ -93,8 +94,24 @@ enum ShortcutsChecks {
     print("PASS: free Shortcuts action runs at the exhausted homepage quota, matches four presets, preserves UTF-8 bytes, accepts exactly 10 MiB, rejects oversized input and handles a new request after cancellation")
   }
 
+  @MainActor private static func drainIntentNotifications() async {
+    await withCheckedContinuation { continuation in
+      DispatchQueue.main.async { continuation.resume() }
+    }
+  }
+
   @MainActor private static func checkRequestIsolation() async throws {
+    _ = NSApplication.shared
+    let window = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    defer { window.close() }
     let model = HomeViewModel()
+    model.window = window
+    // Positive control: the hidden, explicitly targeted model must accept routing.
+    NotificationCenter.default.post(name: .textServiceDidReceiveText, object: window,
+                                    userInfo: ["originalText": "notification positive control"])
+    await drainIntentNotifications()
+    precondition(model.inputText == "notification positive control")
     let originalPro = UserDefaults.standard.object(forKey: UserDefaultsKeys.isPro.rawValue)
     UserDefaults.standard.set(true, forKey: UserDefaultsKeys.isPro.rawValue)
     model.replaceSource("Workspace 原稿\0\r\n", sourceFilename: "isolation.txt")
@@ -122,7 +139,22 @@ enum ShortcutsChecks {
     let filename = model.sourceFilename, revision = model.sourceRevision
     let quota = coreQuotaCount
     precondition(quota == FreeFeature.maxTestNumber)
-    func checkWorkspace() {
+    let notifications = IntentNotificationCount()
+    let names: [Notification.Name] = [.textConversionServiceDidReceiveText,
+      .globalShortcutDidConvertText, .textServiceDidReceiveText, .convertTextFromMenu]
+    let observations = names.map { name in
+      NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { _ in
+        notifications.increment()
+      }
+    }
+    defer { for observation in observations { NotificationCenter.default.removeObserver(observation) } }
+    // Missing payloads cannot alter the workspace; prove every observer is live.
+    for name in names { NotificationCenter.default.post(name: name, object: NSObject()) }
+    await drainIntentNotifications()
+    precondition(notifications.take() == names.count)
+    func checkWorkspace() async {
+      await drainIntentNotifications()
+      precondition(notifications.take() == 0, "Intent requests must not publish workspace routing notifications")
       precondition(model.inputText.utf8.elementsEqual(source.utf8) &&
                    model.resultText.utf8.elementsEqual(result.utf8) &&
                    model.exportSnapshot == export && model.conversion == configuration &&
@@ -163,15 +195,15 @@ enum ShortcutsChecks {
       } catch is CancellationError {
         precondition(index == 4, "Cancelling one request cannot cancel its peers")
       }
-      checkWorkspace()
+      await checkWorkspace()
     }
     let next = ConvertChineseTextIntent()
     next.text = "NEXT 鼠标"
     next.preset = .taiwan
     let output = try await next.perform()
     precondition(output.value?.utf8.elementsEqual("NEXT 滑鼠".utf8) == true)
-    checkWorkspace()
-    print("PASS: five independently gated Intent requests, four literal preset oracles, one pre-perform cancellation, next-request isolation and unchanged live workspace/export/exhausted quota")
+    await checkWorkspace()
+    print("PASS: five independently gated Intent requests, four literal preset oracles, one pre-perform cancellation, next-request isolation and no workspace notifications and unchanged bound workspace/export/exhausted quota")
   }
 
 }
@@ -198,5 +230,17 @@ private actor IntentRequestGate {
     let pending = waiters
     waiters.removeAll()
     for waiter in pending { waiter.resume() }
+  }
+}
+
+private final class IntentNotificationCount: @unchecked Sendable {
+  private let lock = NSLock()
+  private var count = 0
+  func increment() { lock.lock(); defer { lock.unlock() }; count += 1 }
+  func take() -> Int {
+    lock.lock(); defer { lock.unlock() }
+    let value = count
+    count = 0
+    return value
   }
 }
