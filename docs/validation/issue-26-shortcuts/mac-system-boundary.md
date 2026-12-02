@@ -19,6 +19,23 @@
 
 ## 判定范围
 
-#26 的动作级回归在直接传入字符串时覆盖 UTF-8 恰好 10 MiB 和超出 1 字节的情况。上面的系统实验验证了这两份样本在跨进程传参时失败。系统限制针对序列化后的值，不能由此推算任意文本的最大可用 UTF-8 文件大小。这次没有测得系统能送达的最大值，也没有在 iPhone、iPad 或其他 macOS 版本复验该边界。本轮只用文件读出文本再传给动作。剪贴板、分享入口、系统取消、其他语言的错误界面、当前工作区是否保持原稿，以及改从 App 打开同一测试文件的路径，均未在本轮点验。
+#26 的动作级回归在直接传入字符串时覆盖 UTF-8 恰好 10 MiB 和超出 1 字节的情况。上面的系统实验验证了这两份样本在跨进程传参时失败。系统限制针对序列化后的值，不能由此推算任意文本的最大可用 UTF-8 文件大小。这次没有测得系统能送达的最大值，也没有在 iPhone、iPad 或其他 macOS 版本复验该边界。本轮只用文件读出文本再传给动作。剪贴板、分享入口、系统取消、其他语言的错误界面、当前工作区是否保持原稿，以及改从 App 打开同一测试文件的路径，均未在这轮系统快捷指令实验中点验。
+
+## 改从 Mac App 打开相同文件（2026-12-02）
+
+在 macOS 27.2.1 重建上述两份无换行 TXT，并用前次系统快捷指令实验的输入 SHA-256 核对全文。编辑器使用 2.4（30）Debug 隔离包 `org.gewill.OpenCCman.ReviewRetryQA`，可执行文件 SHA-256 为 `7bea60c92e8c735d98f68a97758ce4c5f3117acb4390035103ebad13ed606804`。
+
+- **恰好 10 MiB。** 从工作区选择 Import TXT，确认文件名为 `boundary-exact.txt`、预设为 Traditional · OpenCC。点击 Convert，再用 Export TXT 保存。预期由「頭髮和乾杯」、和原稿等长的 ASCII x 填充及末尾的「頭髮」直接构造。保存的 10,485,760 字节与预期逐字节相等。
+- **超出 1 字节，免费状态。** 在同一工作区选择 `boundary-over.txt`，App 提示超过 10 MiB、最高 1 GiB 的 TXT 需要 Pro。点 Cancel 后工作区仍显示前一份文件名。再次将结果导出为另一文件，两次导出逐字节相同。
+- **超出 1 字节，模拟 Pro 权益。** 从干净的 `baa60dd` 用 Xcode 27.2（27B52）构建 arm64 Debug 包 `org.gewill.OpenCCman.WhatsNewUITests`，以 `-qa-large-file-pro` 启动。经 Import TXT 选入同一超限文件，面板显示 Simplified Chinese → OpenCC Traditional，经 Choose Destination 和 Convert and Save 完成转换。新目标的 10,485,761 字节与独立构造的预期逐字节一致，原文件也再次通过全文校验。此包可执行文件 SHA-256 为 `0828935d9883e590ce974f8a8fccd15acb0d037f5ffa119de60a86063a8792dc`。
+
+| 文件 | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| 恰好达到上限的原文 | 10,485,760 | `bc007160593a0f79ce32c98c6dc1ced62dfac0f66be17a687f3ffd897c4c92c3` |
+| 普通编辑器的两份导出 | 10,485,760 | `e1ba09016bbace6f28260de93430017c55f64ed5834d4e7de235a1a18fd2d23e` |
+| 超出 1 字节的原文 | 10,485,761 | `44d2f051b9ecc343942cc2234bceb23962f6bee3664ec9c231501f875029dc54` |
+| 大文件直接转换的目标 | 10,485,761 | `d48ba3be540fb1ef0dd8d3a9de4b30948e334833e9829cd8b99027a94014d206` |
+
+本轮验证 Mac App 文件入口。系统快捷指令的传输错误仍按上面的实验记录。真实 Pro 购买、恢复、分发签名包及 iPhone／iPad 的文件入口未在此轮验证。
 
 [用户说明](../../SHORTCUTS.md) · [系统快捷指令验收跟踪 #26](https://github.com/gewill/OpenCCman/issues/26) · [依赖此项的配置扩展 #308](https://github.com/gewill/OpenCCman/issues/308)
