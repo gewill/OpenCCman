@@ -1,6 +1,6 @@
 # 开发签名沙盒 App：提交前强退与复启提醒
 
-2026-12-02，macOS 27.2.1，本机磁盘。记录分支基线为 `c71fe700ed0b06a335df59c9ad990ab0a4e91146`。本次复用 12 月 1 日的 `Recovery217Review2.app`，2.4（30）Debug，隔离 Bundle ID `org.gewill.OpenCCman.Recovery217QA`；Apple Development 签名、Team `RLK76T8Y89`、App Sandbox 和用户选取文件读写 entitlement 已读回。既有包记录关联源码 `56d756de226692543fc65c99228b165500834bea`；本次没有从当前分支重建，不以文档基线替代实际包来源。启动仅向测试进程传 `-isPro YES`，不涉及真实购买。
+2026-12-02，macOS 27.2.1，本机磁盘。记录分支基线为 `c71fe700ed0b06a335df59c9ad990ab0a4e91146`。本次复用 12 月 1 日的 `Recovery217Review2.app`，2.4（30）Debug，隔离 Bundle ID `org.gewill.OpenCCman.Recovery217QA`；Apple Development 签名、Team `RLK76T8Y89`、App Sandbox 和用户选取文件读写 entitlement 已读回。历史同目录记录出现 `56d756d`，但没有将当前主程序及 dylib 哈希与该源码硬对应的证据，因此本次包的精确源码提交未验证。本次没有从当前分支重建，不以文档基线替代实际包来源。启动仅向测试进程传 `-isPro YES`，不涉及真实购买。
 
 ## 提交前停止点的实际证明
 
