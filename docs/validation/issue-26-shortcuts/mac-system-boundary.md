@@ -23,11 +23,11 @@
 
 ## 改从 Mac App 打开相同文件（2026-12-02）
 
-在 macOS 27.2.1 重建上述两份无换行 TXT，并用前次系统快捷指令实验的输入 SHA-256 核对全文。编辑器使用 2.4（30）Debug 隔离包 `org.gewill.OpenCCman.ReviewRetryQA`，可执行文件 SHA-256 为 `7bea60c92e8c735d98f68a97758ce4c5f3117acb4390035103ebad13ed606804`。
+在 macOS 27.2.1 重建上述两份无换行 TXT，并校验输入摘要。下表两份原文摘要也与前次实验保存在本机的 `26-system-boundary-22x559z7/fixtures.jsonl` 一致，当时分别于 04:55:39（超限）和 04:56:08（恰好达到上限）记录。编辑器使用 2.4（30）Debug 隔离包 `org.gewill.OpenCCman.ReviewRetryQA`，可执行文件 SHA-256 为 `7bea60c92e8c735d98f68a97758ce4c5f3117acb4390035103ebad13ed606804`，实际加载的 `OpenCCman.debug.dylib` 的 SHA-256 为 `60b8cb757048be2707f7ff36f6f5f8d673a24a544d03964b86ab171005755f68`。此包复用此前的本机产物，未独立核对其源码提交。
 
-- **恰好 10 MiB。** 从工作区选择 Import TXT，确认文件名为 `boundary-exact.txt`、预设为 Traditional · OpenCC。点击 Convert，再用 Export TXT 保存。预期由「頭髮和乾杯」、和原稿等长的 ASCII x 填充及末尾的「頭髮」直接构造。保存的 10,485,760 字节与预期逐字节相等。
+- **恰好 10 MiB。** 从工作区选择 Import TXT，确认文件名为 `boundary-exact.txt`、预设为 Traditional · OpenCC。点击 Convert，再用 Export TXT 保存。预期由「頭髮和乾杯」、与原稿相同数量的 ASCII x 填充及末尾的「頭髮」直接构造。保存的 10,485,760 字节与预期逐字节相等。
 - **超出 1 字节，免费状态。** 在同一工作区选择 `boundary-over.txt`，App 提示超过 10 MiB、最高 1 GiB 的 TXT 需要 Pro。点 Cancel 后工作区仍显示前一份文件名。再次将结果导出为另一文件，两次导出逐字节相同。
-- **超出 1 字节，模拟 Pro 权益。** 从干净的 `baa60dd` 用 Xcode 27.2（27B52）构建 arm64 Debug 包 `org.gewill.OpenCCman.WhatsNewUITests`，以 `-qa-large-file-pro` 启动。经 Import TXT 选入同一超限文件，面板显示 Simplified Chinese → OpenCC Traditional，经 Choose Destination… 和 Convert and Save 完成转换。新目标的 10,485,761 字节与独立构造的预期逐字节一致，原文件也再次通过全文校验。此包可执行文件 SHA-256 为 `0828935d9883e590ce974f8a8fccd15acb0d037f5ffa119de60a86063a8792dc`。
+- **超出 1 字节，模拟 Pro 权益。** 从干净的 `baa60dd` 用 Xcode 27.2（27B52）构建 arm64 Debug 包 `org.gewill.OpenCCman.WhatsNewUITests`，以 `-qa-large-file-pro` 启动。经 Import TXT 选入同一超限文件，面板显示 Simplified Chinese → OpenCC Traditional，经 Choose Destination… 和 Convert and Save 完成转换。新目标的 10,485,761 字节与独立构造的预期逐字节一致，原文件也再次通过全文校验。此包可执行文件 SHA-256 为 `0828935d9883e590ce974f8a8fccd15acb0d037f5ffa119de60a86063a8792dc`，实际加载的 `OpenCCman.debug.dylib` 的 SHA-256 为 `0117b60c9e915dc71cfe73566b6b27c9b0f4bcb75d047f7c6a815abbe53f8970`。
 
 | 文件 | 字节数 | SHA-256 |
 | --- | ---: | --- |
