@@ -108,10 +108,15 @@ class Replay:
         return code, text
 
     def state(self, name):
-        _, text = self.command(name, "state", self.source, timeout=5)
-        state = json.loads(text)
-        (self.output / (name + ".json")).write_text(json.dumps(state, indent=2) + "\n")
-        return state
+        try:
+            _, text = self.command(name, "state", self.source, timeout=5)
+            state = json.loads(text)
+            require(isinstance(state, dict), "Invalid source metadata response")
+            (self.output / (name + ".json")).write_text(json.dumps(state, indent=2) + "\n")
+            return state
+        except Exception as error:
+            self.unsafe_reason = "Source metadata is uncertain: " + str(error)
+            raise
 
     def require_same_source(self, state):
         try:

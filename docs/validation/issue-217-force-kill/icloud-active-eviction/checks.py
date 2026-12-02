@@ -23,6 +23,7 @@ class LocalProbe:
         self.cloud_calls = []
         self.timeout_validate = False
         self.timeout_state = False
+        self.state_error = False
         self.content_reads = 0
         self.placeholder = True
         self.validation_calls = 0
@@ -43,6 +44,8 @@ class LocalProbe:
 
     def __call__(self, mode, *arguments, timeout):
         if mode == "state":
+            if self.state_error:
+                return 2, json.dumps({"event": "fatal", "domain": "Mock.MetadataUnavailable"})
             if self.timeout_state:
                 raise subprocess.TimeoutExpired("local mock state", timeout)
             return 0, json.dumps(self.state())
@@ -210,6 +213,14 @@ class ControllerChecks(unittest.TestCase):
     def test_read_error_before_api_does_not_authorize_another_eviction(self):
         self.controller.accept_initial_source()
         self.probe.authorization_error = True
+        with self.assertRaises(replay.CheckFailure):
+            self.controller.restore_source()
+        self.assertFalse(self.controller.restore_source())
+        self.assertEqual(self.probe.cloud_calls, [])
+
+    def test_metadata_error_after_read_prevents_cleanup_eviction(self):
+        self.controller.accept_initial_source()
+        self.probe.state_error = True
         with self.assertRaises(replay.CheckFailure):
             self.controller.restore_source()
         self.assertFalse(self.controller.restore_source())

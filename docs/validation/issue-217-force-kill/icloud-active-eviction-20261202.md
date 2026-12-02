@@ -72,7 +72,7 @@ python3 docs/validation/issue-217-force-kill/icloud-active-eviction/replay.py   
 
 首次全文核身只在启动 worker 前进行。首段暂停后的正式请求由 Swift 同一进程检查已接受的内容摘要令牌、源路径、设备号、inode、大小、纳秒修改时间和上传状态，并核对暂停 worker 的 PID、标记、期限和未放行状态；期间只查询元数据，不额外打开或全文读取源文件。`finally` 中恢复现场时，Swift 才单独重新核对完整原文和读取前后的身份，再请求驱逐，避免重复全文核验扰动活动转换。身份改变、核验失败、超时或暂停期限已过会撤销后续驱逐授权，记录无法确认恢复并非零退出；不会为了恢复初态而驱逐一个后来占用相同路径的文件。此时需保留报告后由操作者处理，不把未恢复计为通过。API 以 URL 为参数，这些检查不等同于对恶意并发路径替换提供按 inode 原子驱逐保证。
 
-[checks.py](icloud-active-eviction/checks.py) 只用本机合成文件及 mock 请求计数：错大小、同大小错正文、首次核验及请求前元数据查询超时、已读后路径替换、同 inode 正文改变并恢复修改时间、放行期限已过、子进程超时、请求入口前更换身份、API 调用前读权限错误均未到达 mock 驱逐；未变源的正向对照到达一次 mock 驱逐；活动请求的全文读取计数不超过启动前的一次（暂停后新增读取为零）。普通 Python、`-O` 与 `PYTHONOPTIMIZE=1` 各 12 项均退出 0，所有真实云 API 调用为零。
+[checks.py](icloud-active-eviction/checks.py) 只用本机合成文件及 mock 请求计数：错大小、同大小错正文、首次核验及请求前元数据查询超时、已读后路径替换、同 inode 正文改变并恢复修改时间、放行期限已过、子进程超时、请求入口前更换身份、API 调用前读权限错误、已读后的元数据错误均未到达 mock 驱逐；未变源的正向对照到达一次 mock 驱逐；活动请求的全文读取计数不超过启动前的一次（暂停后新增读取为零）。普通 Python、`-O` 与 `PYTHONOPTIMIZE=1` 各 13 项均退出 0，所有真实云 API 调用为零。
 
 ```sh
 python3 docs/validation/issue-217-force-kill/icloud-active-eviction/checks.py "$LOCAL_ORIGINAL" "$LOCAL_ORACLE"
