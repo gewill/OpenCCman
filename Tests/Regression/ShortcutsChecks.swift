@@ -6,21 +6,31 @@ enum ShortcutsChecks {
     let homepageUsesBefore = coreQuotaCount
     precondition(homepageUsesBefore == FreeFeature.maxTestNumber,
                  "Exercise Shortcuts with the free homepage quota already exhausted")
+    let unchanged = "👩🏽‍💻 e\u{301}/é\0\r\n\rX\n\u{2028}\u{2029}\u{FEFF}"
     let fixtures = [
+      unchanged,
       "",
       "鼠标\r\n\r\n台湾",
       "👨‍👩‍👧‍👦 e\u{301} \0头发\0干杯\n",
     ]
-    for preset in ShortcutConversionPreset.allCases {
+    let editorPresets: [ShortcutConversionPreset: ConversionConfiguration.Preset] = [
+      .simplified: .simplified, .traditional: .traditional, .taiwan: .taiwan, .hongKong: .hongKong,
+    ]
+    precondition(Set(editorPresets.keys) == Set(ShortcutConversionPreset.allCases))
+    for (preset, editorPreset) in editorPresets {
       for text in fixtures {
         let intent = ConvertChineseTextIntent()
         intent.text = text
         intent.preset = preset
         let result = try await intent.perform()
         let expected = try await ChineseConversionService.shared.convert(
-          text, configuration: preset.configuration.official)
-        precondition(result.value == expected,
+          text, configuration: editorPreset.configuration.official)
+        precondition(result.value?.utf8.elementsEqual(expected.utf8) == true,
                      "Shortcuts must return the same complete text as the matching app preset")
+        if text == unchanged {
+          precondition(result.value?.utf8.elementsEqual(unchanged.utf8) == true,
+                       "Every preset must preserve the bytes of the non-Chinese sample")
+        }
       }
     }
 
@@ -30,7 +40,7 @@ enum ShortcutsChecks {
     boundary.preset = .traditional
     precondition(boundary.text.utf8.count == TextFileService.maximumBytes)
     let boundaryResult = try await boundary.perform()
-    precondition(boundaryResult.value == boundaryPrefix + "頭髮",
+    precondition(boundaryResult.value?.utf8.elementsEqual((boundaryPrefix + "頭髮").utf8) == true,
                  "Exactly 10 MiB of UTF-8 text must be accepted and converted completely")
 
     let oversized = ConvertChineseTextIntent()
@@ -45,8 +55,28 @@ enum ShortcutsChecks {
     } catch ShortcutConversionError.textTooLarge {
       // The action returns a specific, localized error to Shortcuts.
     }
+
+    // Cancel inside the child before entering perform(), independently of scheduling.
+    let cancelled = Task {
+      let intent = ConvertChineseTextIntent()
+      intent.text = "头发"
+      intent.preset = .traditional
+      withUnsafeCurrentTask { $0?.cancel() }
+      _ = try await intent.perform()
+    }
+    do {
+      try await cancelled.value
+      preconditionFailure("An already-cancelled action must not return a result")
+    } catch is CancellationError {}
+
+    let next = ConvertChineseTextIntent()
+    next.text = "软件"
+    next.preset = .taiwan
+    let nextResult = try await next.perform()
+    precondition(nextResult.value?.utf8.elementsEqual("軟體".utf8) == true,
+                 "The next action must convert its own input with its own preset")
     precondition(coreQuotaCount == homepageUsesBefore,
                  "Shortcuts must remain free without charging the homepage quota")
-    print("PASS: free Shortcuts action runs at the exhausted homepage quota, matches four presets, preserves Unicode/NUL/newlines, accepts exactly 10 MiB and rejects over-limit UTF-8 text")
+    print("PASS: free Shortcuts action runs at the exhausted homepage quota, matches four presets, preserves UTF-8 bytes, accepts exactly 10 MiB, rejects oversized input and handles a new request after cancellation")
   }
 }
