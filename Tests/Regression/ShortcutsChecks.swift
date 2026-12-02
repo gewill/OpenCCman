@@ -34,6 +34,17 @@ enum ShortcutsChecks {
       }
     }
 
+    // A real Swift String retains its leading U+FEFF; compare against a literal
+    // oracle, independently of the editor converter and the system file chain.
+    let leadingBOM = ConvertChineseTextIntent()
+    leadingBOM.text = "\u{FEFF}Q26 头发\r\n鼠标\r里面\ne\u{301} 👩🏽‍💻\0干杯\u{2028}软件\u{2029}二极管\t  \n"
+    leadingBOM.preset = .traditional
+    let mixedExpected = "\u{FEFF}Q26 頭髮\r\n鼠標\r裏面\ne\u{301} 👩🏽‍💻\0乾杯\u{2028}軟件\u{2029}二極管\t  \n"
+    precondition(leadingBOM.text.utf8.count == 80 && mixedExpected.utf8.count == 80)
+    let mixedResult = try await leadingBOM.perform()
+    precondition(mixedResult.value?.utf8.elementsEqual(mixedExpected.utf8) == true,
+                 "Direct perform must preserve leading U+FEFF, NUL, separators and trailing whitespace")
+
     let boundaryPrefix = String(repeating: "a", count: TextFileService.maximumBytes - "头发".utf8.count)
     let boundary = ConvertChineseTextIntent()
     boundary.text = boundaryPrefix + "头发"
