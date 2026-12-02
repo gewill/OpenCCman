@@ -76,3 +76,5 @@ swift build -c release --package-path "$probe_dir"
 bin_dir="$(swift build -c release --package-path "$probe_dir" --show-bin-path)"
 for target in 1 8 14; do "$bin_dir/Probe" "$target"; done
 ```
+
+[选区预览后编辑原文、转换与历史恢复的连续验收](edit-history-20261203.md)补齐同一隔离会话的交叉流程。
