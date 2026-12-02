@@ -24,6 +24,16 @@ func consumeBytes(_ value: STLString) -> Data {
     return Data(bytes: STLStringGetUTF8String(value), count: STLStringGetLength(value))
 }
 
+func checkParallelConstruction(_ base: String) {
+    // Each worker owns the converter it creates, including destruction on return.
+    DispatchQueue.concurrentPerform(iterations: 8) { index in
+        let useFirst = index.isMultiple(of: 2)
+        let local = Profile(base + (useFirst ? "/v1" : "/v2"))!
+        let expected = useFirst ? "專案元件" : "第二版元件"
+        precondition(local.convert("硅二极管").utf8.elementsEqual(expected.utf8))
+    }
+}
+
 func checkVersionLifetime(_ base: String) {
     let initialHandles = CCConverterGetLiveHandleCount()
     var active = Profile(base + "/v1")!
@@ -46,13 +56,7 @@ func checkVersionLifetime(_ base: String) {
     let latest = active.convert(input)
     precondition(latest.utf8.elementsEqual("軟體第二版元件\0滑鼠\r\n".utf8))
 
-    // Each worker owns the converter it creates, including destruction on return.
-    DispatchQueue.concurrentPerform(iterations: 8) { index in
-        let useFirst = index.isMultiple(of: 2)
-        let local = Profile(base + (useFirst ? "/v1" : "/v2"))!
-        let expected = useFirst ? "專案元件" : "第二版元件"
-        precondition(local.convert("硅二极管").utf8.elementsEqual(expected.utf8))
-    }
+    checkParallelConstruction(base)
     output += append("极管\0鼠標\r\n")
     output += consumeBytes(CCStreamFinish(stream, &error)!)
     precondition(output.elementsEqual("軟體專案元件\0滑鼠\r\n".utf8))
@@ -129,6 +133,9 @@ func run(_ base: String) throws {
 }
 let liveStreams = CCStreamGetLiveHandleCount()
 let live = CCConverterGetLiveHandleCount()
+checkParallelConstruction(CommandLine.arguments[1])
+precondition(CCConverterGetLiveHandleCount() == live && STLStringGetLiveHandleCount() == 0)
+print("PASS: parallel converter construction from a fresh process with two fixed dictionary versions")
 checkVersionLifetime(CommandLine.arguments[1])
 precondition(CCStreamGetLiveHandleCount() == liveStreams && CCConverterGetLiveHandleCount() == live && STLStringGetLiveHandleCount() == 0)
 print("PASS: in-flight stream retains its dictionary across converter replacement, invalid config and concurrent construction")
