@@ -1,5 +1,7 @@
 # Issue #26: Shortcuts action validation
 
+[2026-12-02 多 Intent 与工作区隔离回归](intent-isolation-20261202.md)记录独立请求、明确取消时点及存活稿件／额度不变的源码层验证。
+
 [2026-12-02 Mac BOM 与混合 Unicode 文件链](mac-system-unicode-20261202.md)区分真实 Swift String 直接调用与系统文件链的前导字符保留结果。
 
 [2026-12-02 Mac 系统停止与随后重跑](mac-system-stop-20261202.md)记录系统停止、同稿下游错误及短稿恢复的独立证据与限制。
