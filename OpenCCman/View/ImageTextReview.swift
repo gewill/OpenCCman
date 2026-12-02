@@ -45,7 +45,6 @@ struct ImageTextReview: View {
     .task(id: imageURL) {
       guard let imageURL else { return }
       recognizing = true
-      text = ""
       message = nil
       defer { if !Task.isCancelled { recognizing = false; self.imageURL = nil } }
       do {

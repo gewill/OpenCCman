@@ -45,3 +45,13 @@ sips -s format jpeg -s formatOptions 85 docs/release/store-assets-2.0-20260926/i
 3. 点工作区 Convert，以独立 OpenCC 1.4.2 的 `s2t` 转换同一份校对后的原文。读回的完整结果与对照均为 304 个 UTF-8 字节，SHA-256 为 `bff725e675bb7c20daf223283c2acb8bfeccb05ce5ef4814299fd180d230b33c`。「分辦率」保留在输出中，能追溯到转换前的识别文本。
 
 本机证据位于 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/30-ipad-jpeg-20261201/`，包括选择器画面和校对前后、工作区原文及结果的完整读数。此样例覆盖模拟器上的 JPEG 文件入口。实体 iPad 的识别质量和资源占用、最低系统与分发签名包仍待验收。
+
+### 更换图片失败后保留校对稿（macOS，2026-12-02）
+
+macOS 27.2.1（26B131），Xcode 27.2（27B52），英文 Mac 工作区。旧隔离包为 `org.gewill.OpenCCman.TallOCRValidation`。修复包为 `org.gewill.OpenCCman.ReviewRetryQA`，Debug 构建，源码基线 `2073f42` 加本次校对页改动。
+
+1. 在校对框输入 `校对稿 QA30 👩🏽‍💻 é`，末尾是小写 e 和 U+0301。用系统文件选择器打开扩展名为 PNG、内容为 32 字节纯文本的文件。旧包显示读取错误，校对框变空，“Use as Source”禁用。修复包显示相同错误，校对稿完整，按钮可用。
+2. 在修复包的同一校对页继续选择一张 300 × 200 的纯白 PNG。识别后显示“No text found”。点击“Use as Source”，工作区原文与输入的字符串按代码单元比较相同，结果框仍为空。
+3. 再次打开校对页并输入同一份稿件，选择项目公开的简体工作区截图。新识别文本包含「鼠标里面的硅二极管坏了，导致光标分辨率降低。」，旧校对稿已被替换；此时点击 Cancel，工作区仍保留第 2 步的手稿。
+
+本机样本和构建日志位于 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/30-review-retry-20261202/`。另行运行 `bash scripts/check-image-text.sh` 验证识别器，按 CI 参数构建 macOS 双架构和 arm64 iOS Simulator（含分享扩展），均通过。本轮换图失败后的页面交互仅在 Mac 隔离包实测。
