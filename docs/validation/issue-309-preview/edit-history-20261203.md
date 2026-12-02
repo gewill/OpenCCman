@@ -5,8 +5,8 @@
 ## 来源与环境
 
 - 干净源码 [81fa571](https://github.com/gewill/OpenCCman/commit/81fa5710835b006dc5b5d082c940d34d50b3065b)，Xcode 27.2（27B52），macOS 27.2.1。按 [CI 参数](../../CI.md) 构建 arm64 iOS Simulator Debug 2.4（30），只额外指定 `OPENCCMAN_BUNDLE_ID=org.gewill.OpenCCman.V24PreviewHistoryQA`，没有诊断补丁或预览专用编译入口。
-- 专用 iPhone 17 模拟器，iOS 27.0，英文、默认字号，UDID `28AA700C-3A21-4661-8787-480505DC1393`。开始时为 Shutdown；只安装本次新隔离包。主程序 SHA-256 为 `ff10cf9a8f9a48f9a02f2d06e895d1651387298bfebc9f82906ac89ddcce183d`，实际 Debug 动态库为 `ef1916eece8a30dfc5171b9c4c0e26568e4097489c07391141951edd19031627`。
-- AXe 2.1.1 实际触摸原生编辑器和屏幕键盘，读取控件与指定设备截图；仅在该模拟器复制结果。没有使用主机剪贴板或个人文稿。首次启动前只预置英文、非 Pro 与本版新功能已读状态，没有预置转换配置、稿件、额度或历史。
+- 本轮独占、沿用既有 QA 设备的 iPhone 17 模拟器，iOS 27.0，英文、默认字号，UDID `28AA700C-3A21-4661-8787-480505DC1393`。开始时为 Shutdown；本次仅安装新的隔离 Bundle，没有核对设备既有其他包。主程序 SHA-256 为 `ff10cf9a8f9a48f9a02f2d06e895d1651387298bfebc9f82906ac89ddcce183d`，实际 Debug 动态库为 `ef1916eece8a30dfc5171b9c4c0e26568e4097489c07391141951edd19031627`。
+- AXe 2.1.1 实际触摸原生编辑器和屏幕键盘，读取控件与指定设备截图；仅在该模拟器复制结果。没有使用主机剪贴板或个人文稿。首次启动前只预置英文、非 Pro 与本版新功能已读状态，没有预置转换配置、稿件、额度或历史。首次转换出现系统评分提示后选择 Not Now，没有提交评分。
 
 ## 连续步骤与结果
 
@@ -16,7 +16,7 @@
 | --- | --- |
 | 新装后 Try an example → Convert | 生成 s2t 全文；Copy Result、Export TXT 可操作。历史默认关闭，私有容器没有历史目录。 |
 | 在原生编辑器将光标放到开头，调用系统 Select | 截图显示两个原生选区手柄，仅覆盖「鼠标」。打开 Compare Configurations，s2t 行为「鼠標」，s2twp 行为「滑鼠」。 |
-| 选用 s2twp | 工作区显示 Taiwan · Standard + Idioms，完整原文和此前 s2t 全文仍在，Copy 与 Export 仍可操作；未把片段预览写入工作区。 |
+| 选用 s2twp | 工作区显示 Taiwan · Standard + Idioms，完整原文保留，Copy 与 Export 仍可操作；选用后分页采集未读回旧结果全文，不据此声称逐字核对了该旧结果。 |
 | 在保留的原选区通过屏幕键盘输入 Q，再收起键盘 | 原文变为 `Q里面的硅二极管坏了，导致光标分辨率降低。`，配置仍为台湾词组。旧结果改为待转换提示；截图中的 Copy／Export 图标灰显，AXe 不再列为可操作按钮。历史目录仍不存在。 |
 | More → Conversion History → 开启 → Back → Convert | 显式转换完整新稿，结果为 `Q裡面的矽二極體壞了，導致游標解析度降低。`。Copy 与 Export 恢复可操作；Copy Result 读回 61 字节，与独立 s2twp oracle 相同。磁盘只有一条记录，原文、结果和 s → tw／Taiwan Idiom 配置完全对应此稿。 |
 | 关闭历史，再回工作区，在「的」后用屏幕键盘插入 z 并 Convert | 原文为 `Q里面的z硅二极管坏了，导致光标分辨率降低。`，复制结果也与完整新稿的 s2twp oracle 相同；没有新记录，原档案字节保持。 |
