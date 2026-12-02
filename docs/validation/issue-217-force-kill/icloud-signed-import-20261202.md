@@ -7,7 +7,7 @@
 | 主可执行文件 | `302ceee9102390aebf5489d76a2bddeaeec6508db84a729b209678f858d79462` |
 | Debug 动态库 | `03a9bc314bf4a85ccd7cee51b5d089e9ec39cf3ca23e6d7d21ff1a3469bd797f` |
 
-包来自此前的 [#217 恢复提示验收](recovery-notice-20261201.md)本机产物。历史记录描述过 `56d756d` 的开发签名包，但本轮没有找到将上述两个二进制摘要精确绑定到某个源码提交的构建清单；不以历史基线或本次文档提交代表该包的源码身份。
+包来自此前的 [#217 恢复提示验收](recovery-notice-20261201.md)本机产物。历史记录出现过 `8dc0a34` 加当时改动和 `56d756d` 等开发签名包基线，但本轮没有找到将上述两个二进制摘要精确绑定到某个源码提交的构建清单；不以历史基线或本次文档提交代表该包的源码身份。
 
 ## 实际操作与文件核对
 
@@ -30,4 +30,4 @@
 
 没有复现历史首次 `sourceChanged`，不推断其原因或宣称已修复。未覆盖 iCloud 服务端下载失败、断网、转换中驱逐、第三方提供方、覆盖已有目标、分发签名包或断电后提示。本轮没有改变网络控制或执行登录。#217 保持开放。
 
-原始状态、摘要和现场观察保存在本机证据目录 `ui-evidence/OpenCCman/217-icloud-signed-import-20261202`，包括 pre-import.txt、after-import.txt、restore.txt、actual.sha256、baseline.sha256、entitlements.txt、host.txt 和 ui-observation.txt；个人路径及测试正文不纳入仓库。
+原始状态、摘要和现场观察保存在本机证据目录 `ui-evidence/OpenCCman/217-icloud-signed-import-20261202`，包括 pre-import.txt、after-import.txt、restore.txt、actual.sha256、baseline.sha256、entitlements.txt、host.txt、ui-observation.txt 和本轮事后读回的 build-identity.json；个人路径及测试正文不纳入仓库。
