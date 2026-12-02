@@ -29,24 +29,59 @@
 ```sh
 export REPO_ROOT="$PWD" BUILD_DIR="/path/to/new-local-build" OPENCC_CHECKOUT="/path/to/pinned/SwiftyOpenCC"
 python3 - <<'PYBUILD'
-import json, os, pathlib, shutil, subprocess
-repo=pathlib.Path(os.environ['REPO_ROOT']); build=pathlib.Path(os.environ['BUILD_DIR']); dep=pathlib.Path(os.environ['OPENCC_CHECKOUT'])
-pins=json.loads((repo/'OpenCCman.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved').read_text())['pins']
-pin=next(p for p in pins if p['identity']=='swiftyopencc')['state']['revision']
-assert subprocess.check_output(['git','-C',str(dep),'rev-parse','HEAD'],text=True).strip()==pin
-assert not subprocess.check_output(['git','-C',str(dep),'status','--porcelain'],text=True).strip()
-build.mkdir(); src=build/'Sources/Probe'; src.mkdir(parents=True)
-for n in ['ChineseConversionService','TextFileService','StreamingTextFileService','FileConversionRecovery','StreamingConversionPump','FileConversionPolicy']:
-    shutil.copy2(repo/'OpenCCman/Services'/(n+'.swift'),src/(n+'.swift'))
-shutil.copy2(repo/'docs/validation/issue-217-force-kill/icloud-active-eviction/Probe.swift',src/'Probe.swift')
-(build/'Package.swift').write_text('// swift-tools-version: 5.9\nimport PackageDescription\nlet package=Package(name:"Probe",platforms:[.macOS(.v12)],dependencies:[.package(path:'+json.dumps(str(dep))+')],targets:[.executableTarget(name:"Probe",dependencies:[.product(name:"OpenCC",package:"SwiftyOpenCC")])])\n')
-subprocess.run(['swift','build','-c','release','--jobs','2','--package-path',str(build)],check=True)
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+
+repo = pathlib.Path(os.environ['REPO_ROOT'])
+build = pathlib.Path(os.environ['BUILD_DIR'])
+dependency = pathlib.Path(os.environ['OPENCC_CHECKOUT'])
+lockfile = repo / 'OpenCCman.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved'
+pins = json.loads(lockfile.read_text())['pins']
+pin = next(pin for pin in pins if pin['identity'] == 'swiftyopencc')['state']['revision']
+revision = subprocess.check_output(['git', '-C', str(dependency), 'rev-parse', 'HEAD'], text=True).strip()
+status = subprocess.check_output(['git', '-C', str(dependency), 'status', '--porcelain'], text=True).strip()
+if revision != pin or status:
+    raise SystemExit('Use a clean checkout at the locked revision')
+build.mkdir()
+sources = build / 'Sources/Probe'
+sources.mkdir(parents=True)
+services = ['ChineseConversionService', 'TextFileService', 'StreamingTextFileService',
+            'FileConversionRecovery', 'StreamingConversionPump', 'FileConversionPolicy']
+for name in services:
+    shutil.copy2(repo / 'OpenCCman/Services' / (name + '.swift'), sources / (name + '.swift'))
+shutil.copy2(repo / 'docs/validation/issue-217-force-kill/icloud-active-eviction/Probe.swift',
+             sources / 'Probe.swift')
+manifest = '// swift-tools-version: 5.9\nimport PackageDescription\n'
+manifest += 'let package=Package(name:"Probe",platforms:[.macOS(.v12)],dependencies:['
+manifest += '.package(path:' + json.dumps(str(dependency)) + ')],targets:['
+manifest += '.executableTarget(name:"Probe",dependencies:[.product(name:"OpenCC",package:"SwiftyOpenCC")])])\n'
+(build / 'Package.swift').write_text(manifest)
+subprocess.run(['swift', 'build', '-c', 'release', '--jobs', '2', '--package-path', str(build)], check=True)
 PYBUILD
 python3 docs/validation/issue-217-force-kill/icloud-active-eviction/replay.py   "$BUILD_DIR/.build/release/Probe" "/path/to/authorized/cloud-synthetic.txt"   "/path/to/local/original.txt" "/path/to/local/synthetic-oracle.txt" "/path/to/new-local-evidence"
 ```
 
 运行构建目录里的产物，保留其 SwiftPM 资源包；不要只复制裸可执行文件。复验会下载指定原件以核身份，最后移除其本机下载并核对初始状态；不保证提供方下次仍返回相同错误。状态、请求开始／返回、暂停标记、读写字节、旧目标与暂存摘要、错误和收尾结果分别保存，不以请求成功代替实际驱逐。
 
-首次云端实验用单独的状态及驱逐包装，整合后的工具只在本机原件上补验：编译通过，状态／全文验证／正常转换／暂停放行通过，驱逐入口正确拒绝本地非云文件，无效初态不会触发收尾驱逐；没有为工具整合重复云端实验。首次实验的可执行文件未在后续重建前保存摘要，不用整合工具的二进制哈希代表首次实验产物；生产服务源码均与基线逐字节一致，原始控制器、日志及状态留在仓库外。该记录不提供签名 App 构建身份。
+### 维护者整改与本机对照
+
+维护者抽查后，第二版移除了 Python 的全部 `assert` 门槛，改用显式校验与异常；循环、请求、放行、子进程收尾和现场恢复均展开为可读函数。源文件必须是已上传且不在上传中的普通占位文件，大小须为已知合成稿大小；本地原件与参考摘要匹配后，还要全文核对源内容，才允许请求驱逐。
+
+首次全文核身只在启动 worker 前进行。首段暂停后的正式请求由 Swift 同一进程检查已接受的内容摘要令牌、源路径、设备号、inode、大小、纳秒修改时间和上传状态，并核对暂停 worker 的 PID、标记、期限和未放行状态；期间只查询元数据，不额外打开或全文读取源文件。`finally` 中恢复现场时，Swift 才单独重新核对完整原文和读取前后的身份，再请求驱逐，避免重复全文核验扰动活动转换。身份改变、核验失败、超时或暂停期限已过会撤销后续驱逐授权，记录无法确认恢复并非零退出；不会为了恢复初态而驱逐一个后来占用相同路径的文件。此时需保留报告后由操作者处理，不把未恢复计为通过。API 以 URL 为参数，这些检查不等同于对恶意并发路径替换提供按 inode 原子驱逐保证。
+
+[checks.py](icloud-active-eviction/checks.py) 只用本机合成文件及 mock 请求计数：错大小、同大小错正文、首次核验及请求前元数据查询超时、已读后路径替换、同 inode 正文改变并恢复修改时间、放行期限已过、子进程超时、请求入口前更换身份、API 调用前读权限错误均未到达 mock 驱逐；未变源的正向对照到达一次 mock 驱逐；活动请求的全文读取计数不超过启动前的一次（暂停后新增读取为零）。普通 Python、`-O` 与 `PYTHONOPTIMIZE=1` 各 12 项均退出 0，所有真实云 API 调用为零。
+
+```sh
+python3 docs/validation/issue-217-force-kill/icloud-active-eviction/checks.py "$LOCAL_ORIGINAL" "$LOCAL_ORACLE"
+python3 -O docs/validation/issue-217-force-kill/icloud-active-eviction/checks.py "$LOCAL_ORIGINAL" "$LOCAL_ORACLE"
+PYTHONOPTIMIZE=1 python3 docs/validation/issue-217-force-kill/icloud-active-eviction/checks.py "$LOCAL_ORIGINAL" "$LOCAL_ORACLE"
+```
+
+Swift 探针在同一独立包中增量编译通过；本机原件的全文核身、正常／暂停放行转换输出一致，暂存和记录清零。实际本地非云文件及已替换路径在 Swift 驱逐入口被拒；`-O` 下的完整 Python 入口也拒绝本地文件且不调用驱逐入口。没有重跑实际 iCloud 试验；首段写出与锁错误等原始观察保持本页上半部的唯一一次边界。首轮便携草稿曾在暂停后重复全文核验，已按维护者要求删除；当前活动请求保持原实验“仅元数据采样、不额外读源正文”的条件，并多加接受令牌、PID／期限校验。第二轮结果见本机证据目录 `round2-checks-*.log`、`round2-swift-local-result.json` 和 `round2-validation-result.json`。
+
+首次云端实验用单独的状态及驱逐包装，整合后的工具只在本机原件上补验（同目录增量重建，文档中的全新包构建步骤未另跑）：编译通过，状态／全文验证／正常转换／暂停放行通过，驱逐入口正确拒绝本地非云文件，无效初态不会触发收尾驱逐；没有为工具整合重复云端实验。首次实验的可执行文件未在后续重建前保存摘要，不用整合工具的二进制哈希代表首次实验产物；生产服务源码均与基线逐字节一致，原始控制器、日志及状态留在仓库外。该记录不提供签名 App 构建身份。
 
 本机证据目录：`~/Library/Application Support/Codex/ui-evidence/OpenCCman/217-icloud-active-eviction-20261202/`，含首次 `report.json`、`worker-paused.jsonl`、请求与状态快照、暂停正文、独立放行记录，以及整合工具本机 smoke 日志。#217 保持开放。
