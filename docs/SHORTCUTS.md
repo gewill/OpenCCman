@@ -25,6 +25,12 @@ If you encounter this error, try **Save File** on the conversion result and chec
 the saved text. This observation is limited to that sample; see the
 [full-output test](validation/issue-26-shortcuts/mac-system-output-20261202.md).
 
+A macOS 27.2.1 file-chain sample lost its leading UTF-8 BOM (`EF BB BF`)
+while preserving the rest of the converted text, including text after NUL.
+If the file must retain its BOM, verify the saved bytes separately; this text
+action does not promise original-file byte preservation. See the
+[BOM and Unicode test](validation/issue-26-shortcuts/mac-system-unicode-20261202.md).
+
 ## Copy converted clipboard text
 
 1. In Shortcuts, create a shortcut with **Get Clipboard**.
