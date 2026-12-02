@@ -10,7 +10,9 @@
 
 13:27 的 Run 中，日志记录 `perform()` 于 13:27:37.727 调用、13:27:37.873 返回，转换动作 `error: false`。系统保存的 TXT 严格 UTF-8 解码成功，**6,300,001 字节**完全等于独立期望「頭髮和乾杯。」重复同样次数并加末尾 LF，SHA-256 为 `b71ffbd3fa02c7646be44cf3259baeaf114bdc7373551f88e7b9bcbc13d8444d`。
 
-独立复算先用 OpenCC CLI **1.4.2** 的 `s2t`（含 `--include-tofu-risk-dictionaries`）转换单句「头发和干杯。」，确认输出为「頭髮和乾杯。」，再重复输出单句 350,000 次并加 LF，与保存文件逐字节比较。此处没有把 CLI 对整份大稿的流式输出作为期望；本机整稿 stdin 试算在字节 2,097,099 首次出现差异，其原因未在本任务调查，不能宣称整稿 CLI 结果一致。
+独立复算先用 OpenCC CLI **1.4.2** 的 `s2t`（含 `--include-tofu-risk-dictionaries`）转换单句「头发和干杯。」，确认输出为「頭髮和乾杯。」，再重复输出单句 350,000 次并加 LF，与保存文件逐字节比较。此处没有把 CLI 对整份大稿的流式输出作为期望；本机整稿 stdin 试算在字节 2,097,099 首次出现差异，其原因当时未在本任务调查，不能宣称整稿 CLI 结果一致。
+
+2026-12-03 补充定位：同一 1.4.2 的 CLI 以 stdin、`-i` 文件及 `--noflush` 读取这份原稿，均与手工复现的 1 MiB 读块／保留 16 码点窗口结果相同，在分块处破开「干杯」，首差异仍为字节 2,097,099。相同版本 libopencc 整段转换、锁定 App 引擎的整段与流式参照，以及本节已保存的系统输出，均等于原有重复单句预期。因此该样本不能直接以 CLI 大稿输出作逐字节 oracle；这不否定原系统保存结果。另四份 10 MiB Services 参照的同版本 libopencc 整段复核均与既有预期相等。本机报告为 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/26-cli-fulltext-reference-20261203/repeated-phrase.json` 和 `services-10mib.json`，本次只读核对报告，未重跑上述长稿。
 
 ## 不经过转换动作的 Count 对照
 
