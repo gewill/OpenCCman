@@ -15,11 +15,53 @@ final class Profile {
         let value = input.utf8CString.withUnsafeBufferPointer { bytes in
             CCConverterCreateConvertedStringFromBytes(ref, bytes.baseAddress!, bytes.count - 1, &error)
         }!
-        defer { STLStringDestroy(value) }
-        let bytes = UnsafeRawPointer(STLStringGetUTF8String(value)).assumingMemoryBound(to: UInt8.self)
-        return String(decoding: UnsafeBufferPointer(start: bytes, count: STLStringGetLength(value)), as: UTF8.self)
+        return String(decoding: consumeBytes(value), as: UTF8.self)
     }
 }
+// Copy the length-delimited bytes before releasing the bridge result (it may contain NUL).
+func consumeBytes(_ value: STLString) -> Data {
+    defer { STLStringDestroy(value) }
+    return Data(bytes: STLStringGetUTF8String(value), count: STLStringGetLength(value))
+}
+
+func checkParallelConstruction(_ base: String) {
+    // Each worker owns the converter it creates, including destruction on return.
+    DispatchQueue.concurrentPerform(iterations: 8) { index in
+        let useFirst = index.isMultiple(of: 2)
+        let local = Profile(base + (useFirst ? "/v1" : "/v2"))!
+        let expected = useFirst ? "專案元件" : "第二版元件"
+        precondition(local.convert("硅二极管").utf8.elementsEqual(expected.utf8))
+    }
+}
+
+func checkVersionLifetime(_ base: String) {
+    let initialHandles = CCConverterGetLiveHandleCount()
+    var active = Profile(base + "/v1")!
+    var error = CCErrorCode.unknown
+    let stream = CCConverterCreateStream(active.ref, &error)!
+    defer { CCStreamDestroy(stream) }
+    func append(_ text: String) -> Data {
+        text.utf8CString.withUnsafeBufferPointer { bytes in
+            consumeBytes(CCStreamAppend(stream, bytes.baseAddress, bytes.count - 1, &error)!)
+        }
+    }
+
+    // The old stream must finish a custom term whose prefix arrived before the switch.
+    var output = append("软件硅二")
+    precondition(Profile(base + "/invalid") == nil)
+    precondition(active.convert("硅二极管") == "專案元件")
+    active = Profile(base + "/v2")!
+    precondition(CCConverterGetLiveHandleCount() == initialHandles + 1)
+    let input = "软件硅二极管\0鼠標\r\n"
+    let latest = active.convert(input)
+    precondition(latest.utf8.elementsEqual("軟體第二版元件\0滑鼠\r\n".utf8))
+
+    checkParallelConstruction(base)
+    output += append("极管\0鼠標\r\n")
+    output += consumeBytes(CCStreamFinish(stream, &error)!)
+    precondition(output.elementsEqual("軟體專案元件\0滑鼠\r\n".utf8))
+}
+
 // Small fixed-corpus oracle for final-output rules. A production matcher needs
 // separate resource bounds; this scan deliberately favors simple verification.
 typealias TermRule = (source: String, replacement: String?)
@@ -89,7 +131,14 @@ func run(_ base: String) throws {
     precondition(Profile(base + "/invalid") == nil)
     precondition(first.convert("硅二极管") == "專案元件")
 }
+let liveStreams = CCStreamGetLiveHandleCount()
 let live = CCConverterGetLiveHandleCount()
+checkParallelConstruction(CommandLine.arguments[1])
+precondition(CCConverterGetLiveHandleCount() == live && STLStringGetLiveHandleCount() == 0)
+print("PASS: parallel converter construction from a fresh process with two fixed dictionary versions")
+checkVersionLifetime(CommandLine.arguments[1])
+precondition(CCStreamGetLiveHandleCount() == liveStreams && CCConverterGetLiveHandleCount() == live && STLStringGetLiveHandleCount() == 0)
+print("PASS: in-flight stream retains its dictionary across converter replacement, invalid config and concurrent construction")
 try run(CommandLine.arguments[1])
 precondition(live == CCConverterGetLiveHandleCount() && STLStringGetLiveHandleCount() == 0)
 print("PASS: two isolated profiles, 256 concurrent requests, failure recovery and bridge handle cleanup")
