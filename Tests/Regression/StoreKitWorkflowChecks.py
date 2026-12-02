@@ -56,8 +56,8 @@ class StoreKitWorkflowChecks(unittest.TestCase):
 
     def test_toolchain_and_artifact_are_owned_by_storekit(self):
         store = jobs['storekit']
-        self.assertEqual(store['runs-on'], 'xcode-27')
-        self.assertEqual(store['env']['DEVELOPER_DIR'], '/Applications/Xcode_27.2.app/Contents/Developer')
+        self.assertEqual(store['runs-on'], 'macos-26')
+        self.assertEqual(store['env']['DEVELOPER_DIR'], '/Applications/Xcode_26.3.app/Contents/Developer')
         self.assertEqual(jobs['regression']['env']['DEVELOPER_DIR'], '/Applications/Xcode_26.3.app/Contents/Developer')
         artifacts = [s for s in store['steps'] if s.get('name') == 'Upload StoreKit failure evidence']
         self.assertEqual(len(artifacts), 1)
