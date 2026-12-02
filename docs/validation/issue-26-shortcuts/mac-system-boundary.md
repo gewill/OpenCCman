@@ -27,7 +27,7 @@
 
 - **恰好 10 MiB。** 从工作区选择 Import TXT，确认文件名为 `boundary-exact.txt`、预设为 Traditional · OpenCC。点击 Convert，再用 Export TXT 保存。预期由「頭髮和乾杯」、和原稿等长的 ASCII x 填充及末尾的「頭髮」直接构造。保存的 10,485,760 字节与预期逐字节相等。
 - **超出 1 字节，免费状态。** 在同一工作区选择 `boundary-over.txt`，App 提示超过 10 MiB、最高 1 GiB 的 TXT 需要 Pro。点 Cancel 后工作区仍显示前一份文件名。再次将结果导出为另一文件，两次导出逐字节相同。
-- **超出 1 字节，模拟 Pro 权益。** 从干净的 `baa60dd` 用 Xcode 27.2（27B52）构建 arm64 Debug 包 `org.gewill.OpenCCman.WhatsNewUITests`，以 `-qa-large-file-pro` 启动。经 Import TXT 选入同一超限文件，面板显示 Simplified Chinese → OpenCC Traditional，经 Choose Destination 和 Convert and Save 完成转换。新目标的 10,485,761 字节与独立构造的预期逐字节一致，原文件也再次通过全文校验。此包可执行文件 SHA-256 为 `0828935d9883e590ce974f8a8fccd15acb0d037f5ffa119de60a86063a8792dc`。
+- **超出 1 字节，模拟 Pro 权益。** 从干净的 `baa60dd` 用 Xcode 27.2（27B52）构建 arm64 Debug 包 `org.gewill.OpenCCman.WhatsNewUITests`，以 `-qa-large-file-pro` 启动。经 Import TXT 选入同一超限文件，面板显示 Simplified Chinese → OpenCC Traditional，经 Choose Destination… 和 Convert and Save 完成转换。新目标的 10,485,761 字节与独立构造的预期逐字节一致，原文件也再次通过全文校验。此包可执行文件 SHA-256 为 `0828935d9883e590ce974f8a8fccd15acb0d037f5ffa119de60a86063a8792dc`。
 
 | 文件 | 字节数 | SHA-256 |
 | --- | ---: | --- |
@@ -35,6 +35,12 @@
 | 普通编辑器的两份导出 | 10,485,760 | `e1ba09016bbace6f28260de93430017c55f64ed5834d4e7de235a1a18fd2d23e` |
 | 超出 1 字节的原文 | 10,485,761 | `44d2f051b9ecc343942cc2234bceb23962f6bee3664ec9c231501f875029dc54` |
 | 大文件直接转换的目标 | 10,485,761 | `d48ba3be540fb1ef0dd8d3a9de4b30948e334833e9829cd8b99027a94014d206` |
+
+可用以下命令从固定首尾和填充量独立重建超限原文的摘要。输出先列出十六进制位数 64，再列出表中的摘要。
+
+```sh
+python3 -c 'import hashlib; b="头发和干杯".encode()+b"x"*(10485761-21)+"头发".encode(); h=hashlib.sha256(b).hexdigest(); print(len(h), h)'
+```
 
 本轮验证 Mac App 文件入口。系统快捷指令的传输错误仍按上面的实验记录。真实 Pro 购买、恢复、分发签名包及 iPhone／iPad 的文件入口未在此轮验证。
 
