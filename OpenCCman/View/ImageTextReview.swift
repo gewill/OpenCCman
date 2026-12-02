@@ -20,6 +20,9 @@ struct ImageTextReview: View {
       if recognizing { ProgressView("ocr_recognizing") }
       if let message { Text(message).appFont(.body) }
       TextEditor(text: $text)
+        #if os(iOS)
+        .autocorrectionDisabled()
+        #endif
         .appFont(.body)
         .accessibilityLabel(Text("ocr_review_text"))
         .disabled(recognizing)
