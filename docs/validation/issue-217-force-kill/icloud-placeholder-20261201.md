@@ -1,6 +1,6 @@
 # 从 iCloud 占位文件读取大稿件
 
-2026-12-01，macOS 27.2.1（26B131）、Xcode 27.2。使用应用源码 `4a9c25f` 的 TextFileService.prepare、StreamingTextFileService.convert 和锁定的 SwiftyOpenCC `f5ba852`，编译为独立 Release 命令行程序，配置为 s2t。实际读取用户 iCloud Drive 上的一个合成 TXT，输出保存在本机。该实验覆盖服务层，未通过签名 App 的文件选择器。
+2026-12-01，macOS 27.2.1（26B131）、Xcode 27.2。使用应用源码 `4a9c25f` 的 TextFileService.prepare、StreamingTextFileService.convert 和锁定的 SwiftyOpenCC `f5ba852`，编译为独立 Release 命令行程序，配置为 s2t。实际读取用户 iCloud Drive 上的一个合成 TXT，输出保存在本机。该次实验覆盖服务层，当时未通过签名 App 的文件选择器。后续的[12 月 2 日签名沙盒 App 导入验收](icloud-signed-import-20261202.md)单独记录选择器与本机导出，不能倒推本次的传输时序。
 
 文件内容为重复的「头发干杯」加 LF，共 12,582,908 字节。保留本地副本，源 SHA-256 为 `ffe8121483d51b45f5506add18552d8adbf8a0b768b4006b055279f82b9a551f`。每轮驱逐前读取 Foundation URL 资源属性，确认 isUbiquitousItem 和 ubiquitousItemIsUploaded 为 true。调用 evictUbiquitousItem 后用新 URL 重读 downloadingStatus，确认 NotDownloaded。首次读取前，文件标志同时为 dataless。
 
