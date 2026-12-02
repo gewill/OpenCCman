@@ -215,7 +215,7 @@
 "whats_new_reliability_title" = "轉換過程，由你掌控";
 "whats_new_reliability_detail" = "取消轉換即可阻止結果寫回。匯入失敗時保留原稿，未完成的轉換不占每日額度。";
 "whats_new_source_target_title" = "依原文與目標選擇轉換";
-"whats_new_source_target_detail" = "與 OpenCC 網頁版一樣，先選原文，再選要轉換為的標準，可一鍵對換。新增 OpenCC 繁體、臺灣正體與香港繁體之間的互轉。";
+"whats_new_source_target_detail" = "如同 OpenCC 網頁版，選擇原文與目標標準，也可一鍵對換。日文選項僅轉換漢字新舊字形，保留原文語言。";
 "whats_new_taiwan_phrases_title" = "臺灣詞組設定更新";
 "whats_new_taiwan_phrases_detail" = "如果你之前選擇了「OpenCC 繁體＋臺灣模式」，現在會改為臺灣正體加臺灣詞組（s2twp），個別異體字與以前不同。";
 
@@ -465,3 +465,18 @@
 "history_retry" = "重試";
 "history_oversize" = "轉換完成。這筆記錄超過 10 MiB 的容量上限，已略過儲存。";
 "history_unavailable" = "暫時無法讀寫轉換記錄，請在「轉換記錄」中重試。";
+
+"whats_new_configuration_preview_title" = "先比較，再轉換";
+
+"whats_new_configuration_preview_detail" = "對整篇原文或所選片段預覽所有設定，最多 16 KiB UTF-8 文字。預覽和選用設定免費，不扣每日次數。另點「轉換」才更新結果。";
+
+"whats_new_image_text_title" = "從圖片擷取文字";
+
+"whats_new_image_text_detail" = "選擇 PNG、JPEG 或 HEIC，在裝置上辨識文字。先校對和修改，再用作原文。工作區轉換沿用每日次數規則。";
+
+"whats_new_history_title" = "按需儲存轉換記錄";
+
+"whats_new_history_detail" = "記錄預設關閉。在「轉換記錄」啟用後，僅在本機儲存成功的工作區轉換。最多 20 筆、合計 10 MiB、保留 7 天。可還原、刪除單筆或清空。";
+
+"help_workspace_title" = "在工作區處理文字";
+"help_workspace_content" = "在轉換設定中選擇原文與目標標準。日文選項僅轉換漢字字形，保留原文語言。\n\n「比較轉換設定」可比較整篇原文或所選片段，最多 16 KiB UTF-8 文字。預覽和選用設定免費，每日次數用完後仍可使用。選用只修改設定。另點「轉換」才依原有次數規則更新工作區結果。\n\n「圖片取字」在裝置上辨識 PNG、JPEG 和 HEIC。先校對和修改辨識結果，再用作原文。長截圖出現錯漏時，可裁出所需段落。辨識不要求 Pro。工作區轉換沿用原有次數規則。\n\n「轉換記錄」預設關閉。啟用後僅在本機儲存成功的工作區轉換。最多 20 筆、合計 10 MiB、保留 7 天。到期記錄在 App 執行時清理。關閉後停止新增，既有記錄仍可還原或刪除。「清除所有記錄」會全部移除。檔案直接轉換、捷徑和分享表單動作本身不會新增記錄。";

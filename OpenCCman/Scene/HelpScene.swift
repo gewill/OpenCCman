@@ -59,6 +59,12 @@ struct HelpScene: View {
                 .appFont(.body)
             }
 
+            VStack(alignment: .leading, spacing: 8) {
+              Text("help_workspace_title").appFont(.headline, weight: .semibold)
+              Text("help_workspace_content").appFont(.body)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+
             // Global Service section (macOS only)
             #if os(macOS)
             VStack(alignment: .leading, spacing: 8) {
