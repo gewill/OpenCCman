@@ -27,6 +27,8 @@ print(hashlib.sha256(text).hexdigest())
 
 Run／Stop／结果计数来自现场编辑器观察；日志中的正文与 Count 输出均为 `<private>`，不能仅靠日志还原现场输入或数值。上述观察不替代系统传参容量、连续运行矩阵、主页隔离、计次、真机、最低系统或分发包验收。
 
+随后另一次运行已通过系统 Save File 保存同稿，并完成全文字节核对；直接读取已验证繁体文件的 Count 对照仍报错，见[后续保存与对照](mac-system-output-20261202.md)。这是新一轮证据，不追溯把本表 12:57 返回全文未核的状态改为通过。
+
 ## 原始证据与复核
 
 本机原始日志保存在 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/26-intent-bytes-20261202/`，没有上传：
