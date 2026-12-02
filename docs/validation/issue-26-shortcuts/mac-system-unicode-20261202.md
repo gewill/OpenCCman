@@ -16,9 +16,10 @@ assert len(source.encode()) == len(expected.encode()) == 80
 | --- | --- |
 | 当前源码真实 `ConvertChineseTextIntent.perform()`，直接传入上述 Swift String | 返回完整 80 字节，与独立字面量 expected 逐字节一致，包括前导 U+FEFF。 |
 | 安装包的系统转换文件链 | Save File 输出 77 字节，恰好等于 `expected.encode()[3:]`。除了前导 `EF BB BF`，NUL 后文字、CRLF、CR、LF、U+2028／U+2029、分解形式 é、Emoji 和尾部空白均逐字节正确。 |
-| Get File → Save File，以及 Get File → Get Text → Save File 对照 | 两份均与原始 80 字节相同；无转换。Get Text 的文件表示可能直接穿透至保存，不能据此证明传给 App 的 Swift String 含前导 U+FEFF。 |
+| Get File → Save File 对照 | 日志确认执行与保存，`file-only/raw.txt` 与原始 80 字节相同。 |
+| 另存的 Get Text 对照配置及 `control/input.txt` | plist 将 Get Text 接入 Save File，该文件仍为原始 80 字节；现有运行日志未独立确认 Get Text 执行，不能把此文件当作有效的文本转换对照，亦不能推断传给 App 的 Swift String 含前导 U+FEFF。 |
 
-系统链的连线由 `app-save-actions.plist` 核对：Get Text 的 UUID 是转换输入，转换 UUID 是 Save File 输入。`text-control-actions.plist` 则将 Get Text 的 UUID 接入 Save File。转换保存于 15:18:21 完成；控制工作流日志的 Save finished 为 15:26:16。控制文件 mtime 沿用源文件的 15:03，不能当成运行时间。
+转换运行日志从 Get Text 执行开始，Get File 未保留完整执行记录；不以 Found actions 代替实际运行。系统链的连线由 `app-save-actions.plist` 核对：Get Text 的 UUID 是转换输入，转换 UUID 是 Save File 输入。`text-control-actions.plist` 则将 Get Text 的 UUID 接入 Save File。转换保存于 15:18:21 完成；Get File → Save File 控制工作流日志的 Save finished 为 15:26:16，该日志没有 Get Text 执行记录。控制文件 mtime 沿用源文件的 15:03，不能当成运行时间。
 
 两层证据说明：直接传入的真实 Swift String 可保留前导字符；本次系统文件链没有保留该文件的前导三字节。尚不能定位发生在 Get Text、App 参数传递或保存中的哪一段，不将本次现象推广到所有系统或输入方式。未验 App 编辑器的 BOM 导入导出，不建议以该入口作为已经验证的 BOM 保留方案。需要保留文件前导 BOM 时，应另行检查最终文件，不能把文本动作视为原文件字节保真工具。
 
