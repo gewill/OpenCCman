@@ -26,10 +26,10 @@
 /Users/rxwill/Library/Containers/org.gewill.OpenCCman.Recovery217QA/Data/tmp/TemporaryItems/NSIRD_OpenCCman_4YlScA/8F696541-9BE0-46FC-BA5B-0245C7F5FE3F.txt
 ```
 
-它与路径记录及实存暂存文件完全相同。界面说明关闭提醒只删除已保存路径；点击 `Dismiss this notice` 后，AX 树中的提醒与路径消失，记录 `6F5A4120-2E32-4BF3-A230-F7181B26DCC7` 已移除，临时正文仍完整。外部协调器已释放并退出，QA App 已正常 Cmd-Q 退出；本轮原稿、哨兵和选定证据保留本地。
+它与路径记录及实存暂存文件完全相同。界面说明关闭提醒只删除已保存路径；点击 `Dismiss this notice` 后，AX 树中的提醒与路径消失，记录 `6F5A4120-2E32-4BF3-A230-F7181B26DCC7` 已移除，临时正文仍完整。控制脚本在发送 SIGKILL 后才创建释放标记；外部协调器随后退出，QA App 在复启核对后已正常 Cmd-Q 退出；本轮原稿、哨兵和选定证据保留本地。
 
 ## 证据与边界
 
-本机证据目录：`~/Library/Application Support/Codex/ui-evidence/OpenCCman/217-recovery-20261202-before-commit/`。包含 `Hold.swift`、`app-blocked.sample.txt`、`kill.json`、`result.json`、`ui-observation.txt` 及本轮独立稿件。没有上传媒体或原始正文。定向核对为真实签名 App 的本机提交前强退、原稿和旧目标保护、完整暂存及复启提醒；不是服务 harness 代替 App 验收。
+本机证据目录：`~/Library/Application Support/Codex/ui-evidence/OpenCCman/217-recovery-20261202-before-commit/`。包含 `codesign.txt`、`codesign-verification.txt`、`Hold.swift`、`app-blocked.sample.txt`、`kill.json`、`result.json`（含独立预期哈希及字节比较）、`ui-observation.txt`（含面板步骤与采样调用） 及本轮独立稿件。没有上传媒体或原始正文。定向核对为真实签名 App 的本机提交前强退、原稿和旧目标保护、完整暂存及复启提醒；不是服务 harness 代替 App 验收。
 
 本次不验证最低 macOS、分发签名包、断电、物理拔盘、外卷或 iCloud；没有重复 VM 强制断电。#217 其他场景与关闭条件不因本记录视为完成。只新增验收文档，未修改产品代码；未重跑 App 构建、全量测试或 UI 自动化。
