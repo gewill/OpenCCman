@@ -2,11 +2,11 @@
 
 ## [v2.4 版本排期](https://github.com/gewill/OpenCCman/milestone/4)
 
-以下 13 项归入 v2.4。2026-12-04，Mac 与 iPhone 16 Pro 均已通过 TestFlight 从 2.4（66，`acaef92`）覆盖升级到 2.4（67，`7a70f8c`），核对旧预设并实测日文字形、多配置预览、本地历史和图片取字。Mac 大文件恢复提示和服务菜单的长稿帮助仍待候选包复验。发版日期另定。
+以下 13 项归入 v2.4。本轮验收的源码基线为 `develop` 上的 `7a70f8c`。2026-12-04，Mac 与 iPhone 16 Pro 均已通过 TestFlight 从 2.4（66，`acaef92`）覆盖升级到 2.4（67，`7a70f8c`），核对旧预设并实测日文字形、多配置预览、本地历史和图片取字。Mac 大文件恢复提示和服务菜单的长稿帮助仍待候选包复验。发版日期另定。
 
 ### 来源与目标转换
 
-- [#305](https://github.com/gewill/OpenCCman/issues/305) **已合入。** 简体、OpenCC 繁体、台湾与香港之间可选 14 个官方配置。iPhone 17 Pro Max 和 Mac 已用 TestFlight 从 2.3（65）覆盖升级到 2.4（66），各核对了一组旧配置及其转换输出。实体 iPad 外接键盘操作与 VoiceOver 体验仍待实测。[iPhone 升级记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7239879319) · [Mac 升级记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240040015) · [入口对照范围](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240403372) 本轮 Mac 保留 OpenCC 标准繁体，iPhone 16 Pro 保留台湾字形及台湾用词，同一测试稿升级前后输出分别一致。 [候选包验收记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7411765671)
+- [#305](https://github.com/gewill/OpenCCman/issues/305) **已合入。** 简体、OpenCC 繁体、台湾与香港之间可选 14 个官方配置。iPhone 17 Pro Max 和 Mac 已用 TestFlight 从 2.3（65）覆盖升级到 2.4（66），各核对了一组旧配置及其转换输出。实体 iPad 外接键盘操作与 VoiceOver 体验仍待实测。[iPhone 升级记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7239879319) · [Mac 升级记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240040015) · [入口对照范围](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240403372) 本轮 Mac 先回装 66 建立基线，再升级到 67，两次均显示 OpenCC 标准繁体。iPhone 16 Pro 从原有 66 升级后保留台湾字形及台湾用词。两端各自的测试稿输出在升级前后一致。67 的四入口完整矩阵仍待验。 [候选包验收记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7411765671)
 
 ### 系统入口与文件可靠性
 
@@ -22,7 +22,7 @@
 ### 结果校对与本地历史
 
 - [#307](https://github.com/gewill/OpenCCman/issues/307) **等待上游正式接口。** 截至上述日期，OpenCC 最新正式版为 1.4.2。待 1.4.3 正式发布并由 SwiftyOpenCC 导出候选接口，再复用 #27 的快照实现标注、改选与纯文本导出。[上游正式版](https://github.com/BYVoid/OpenCC/releases/tag/ver.1.4.2)
-- [#28](https://github.com/gewill/OpenCCman/issues/28) **已合入。** 默认关闭，开启后只在本机保存主页成功转换的原文、结果、配置和时间，最多 20 条、合计 10 MiB、保留 7 天。支持恢复、逐条删除和清空。关闭后停止新增，已有记录继续按期清理。iPhone 模拟器上，预览选用台湾配置后编辑原文，再转换并恢复历史，已核对恢复的正文和配置。[预览与历史联动](validation/issue-309-preview/edit-history-20261203.md) iOS 模拟器已验证开关写入失败后显式重试，历史存档及当前稿件均保留。[存储与恢复验收](validation/issue-28-local-history/README.md) · [开关重试实测](validation/issue-28-local-history/retry-20261202.md) 两端候选包均已从历史恢复日文测试稿的原文、结果和配置，随后关闭记录。7 天到期由注入时钟的回归覆盖。 [候选包验收记录](https://github.com/gewill/OpenCCman/issues/28#issuecomment-7411762845)
+- [#28](https://github.com/gewill/OpenCCman/issues/28) **已合入。** 默认关闭，开启后只在本机保存主页成功转换的原文、结果、配置和时间，最多 20 条、合计 10 MiB、保留 7 天。支持恢复、逐条删除和清空。关闭后停止新增，已有记录继续按期清理。iPhone 模拟器上，预览选用台湾配置后编辑原文，再转换并恢复历史，已核对恢复的正文和配置。[预览与历史联动](validation/issue-309-preview/edit-history-20261203.md) iOS 模拟器已验证开关写入失败后显式重试，历史存档及当前稿件均保留。[存储与恢复验收](validation/issue-28-local-history/README.md) · [开关重试实测](validation/issue-28-local-history/retry-20261202.md) 两端候选包均在关闭记录后从历史恢复了日文测试稿的原文、结果和配置。7 天到期由注入时钟的回归覆盖。 [候选包验收记录](https://github.com/gewill/OpenCCman/issues/28#issuecomment-7411762845)
 
 ### 大文件容量扩展
 
@@ -31,7 +31,7 @@
 
 ### 图片输入与词库评估
 
-- [#30](https://github.com/gewill/OpenCCman/issues/30) **已合入。** 可从 PNG、JPEG 或 HEIC 取字，先校对再送入工作区。公开混排截图已有质量与资源测量。长截图上观察到错漏，可分段裁切。已有模型时测过禁止识别器进程联网的情况，首次模型准备及实体移动设备的混排、长截图识别质量与资源仍待验收。[识别基线](validation/issue-30-image-text/README.md) · [校对与转换](validation/issue-30-image-text/workspace.md) · [长截图对照](validation/issue-30-image-text/tall-screenshots.md) 两端候选包均识别出「OpenCCman QA 67」。Mac 混排样本把「鼠」读成「昆」，在校对页改正后转换得到「鼠標 軟件 QA 67」。 [候选包验收记录](https://github.com/gewill/OpenCCman/issues/30#issuecomment-7411764493)
+- [#30](https://github.com/gewill/OpenCCman/issues/30) **已合入。** 可从 PNG、JPEG 或 HEIC 取字，先校对再送入工作区。公开混排截图已有质量与资源测量。长截图上观察到错漏，可分段裁切。已有模型时测过禁止识别器进程联网的情况，首次模型准备、手机混排及长截图识别质量、手机资源用量仍待验收。[识别基线](validation/issue-30-image-text/README.md) · [校对与转换](validation/issue-30-image-text/workspace.md) · [长截图对照](validation/issue-30-image-text/tall-screenshots.md) 两端候选包均识别出「OpenCCman QA 67」。Mac 混排样本把「鼠」读成「昆」，在校对页改正后转换得到「鼠標 軟件 QA 67」。 [候选包验收记录](https://github.com/gewill/OpenCCman/issues/30#issuecomment-7411764493)
 - [#31](https://github.com/gewill/OpenCCman/issues/31) **本版评估已完成。** 已用公开名称与专业术语核对词条优先级、独立版本和并发转换。v2.4 暂缓开放词典编辑与导入，跨阶段的原文保护仍需独立处理。[样本、复验与后续条件](validation/issue-31-terminology/README.md)
 - [#310](https://github.com/gewill/OpenCCman/issues/310) **本版评估已完成。** 五项能力的取舍与重新评估条件见下表。v2.4 继续采用 16 个官方配置。
 
