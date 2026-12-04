@@ -22,7 +22,7 @@
 ### 结果校对与本地历史
 
 - [#307](https://github.com/gewill/OpenCCman/issues/307) **等待上游正式接口。** 截至上述日期，OpenCC 最新正式版为 1.4.2。待 1.4.3 正式发布并由 SwiftyOpenCC 导出候选接口，再复用 #27 的快照实现标注、改选与纯文本导出。[上游正式版](https://github.com/BYVoid/OpenCC/releases/tag/ver.1.4.2)
-- [#28](https://github.com/gewill/OpenCCman/issues/28) **已合入。** 默认关闭，开启后只在本机保存主页成功转换的原文、结果、配置和时间，最多 20 条、合计 10 MiB、保留 7 天。支持恢复、逐条删除和清空。关闭后停止新增，已有记录继续按期清理。iPhone 模拟器上，预览选用台湾配置后编辑原文，再转换并恢复历史，已核对恢复的正文和配置。[预览与历史联动](validation/issue-309-preview/edit-history-20261203.md) iOS 模拟器已验证开关写入失败后显式重试，历史存档及当前稿件均保留。[存储与恢复验收](validation/issue-28-local-history/README.md) · [开关重试实测](validation/issue-28-local-history/retry-20261202.md) 两端候选包均在关闭记录后从历史恢复了日文测试稿的原文、结果和配置。7 天到期由注入时钟的回归覆盖。 [候选包验收记录](https://github.com/gewill/OpenCCman/issues/28#issuecomment-7411762845)
+- [#28](https://github.com/gewill/OpenCCman/issues/28) **已合入。** 默认关闭，开启后只在本机保存主页成功转换的原文、结果、配置和时间，最多 20 条、合计 10 MiB、保留 7 天。支持恢复、逐条删除和清空。关闭后停止新增，已有记录继续按期清理。iPhone 模拟器上，预览选用台湾配置后编辑原文，再转换并恢复历史，已核对恢复的正文和配置。[预览与历史联动](validation/issue-309-preview/edit-history-20261203.md) iOS 模拟器已验证开关写入失败后显式重试，历史存档及当前稿件均保留。[存储与恢复验收](validation/issue-28-local-history/README.md) · [开关重试实测](validation/issue-28-local-history/retry-20261202.md) 两端候选包均在关闭记录后从历史恢复了日文测试稿的原文、结果和配置。7 天到期由注入时钟的回归覆盖，签名包自然到期、满容量和卸载仍待验。 [候选包验收记录](https://github.com/gewill/OpenCCman/issues/28#issuecomment-7411762845)
 
 ### 大文件容量扩展
 
@@ -31,7 +31,7 @@
 
 ### 图片输入与词库评估
 
-- [#30](https://github.com/gewill/OpenCCman/issues/30) **已合入。** 可从 PNG、JPEG 或 HEIC 取字，先校对再送入工作区。公开混排截图已有质量与资源测量。长截图上观察到错漏，可分段裁切。已有模型时测过禁止识别器进程联网的情况，首次模型准备、手机混排及长截图识别质量、手机资源用量仍待验收。[识别基线](validation/issue-30-image-text/README.md) · [校对与转换](validation/issue-30-image-text/workspace.md) · [长截图对照](validation/issue-30-image-text/tall-screenshots.md) 两端候选包均识别出「OpenCCman QA 67」。Mac 混排样本把「鼠」读成「昆」，在校对页改正后转换得到「鼠標 軟件 QA 67」。 [候选包验收记录](https://github.com/gewill/OpenCCman/issues/30#issuecomment-7411764493)
+- [#30](https://github.com/gewill/OpenCCman/issues/30) **已合入。** 可从 PNG、JPEG 或 HEIC 取字，先校对再送入工作区。公开混排截图已有质量与资源测量。长截图上观察到错漏，可分段裁切。已有模型时测过禁止识别器进程联网的情况，首次模型准备、iPhone 混排及长截图识别质量、实体 iPad 识别质量、两种移动设备的资源用量仍待验收。[识别基线](validation/issue-30-image-text/README.md) · [校对与转换](validation/issue-30-image-text/workspace.md) · [长截图对照](validation/issue-30-image-text/tall-screenshots.md) 两端候选包均识别出「OpenCCman QA 67」。Mac 混排样本把「鼠」读成「昆」，在校对页改正后转换得到「鼠標 軟件 QA 67」。 [候选包验收记录](https://github.com/gewill/OpenCCman/issues/30#issuecomment-7411764493)
 - [#31](https://github.com/gewill/OpenCCman/issues/31) **本版评估已完成。** 已用公开名称与专业术语核对词条优先级、独立版本和并发转换。v2.4 暂缓开放词典编辑与导入，跨阶段的原文保护仍需独立处理。[样本、复验与后续条件](validation/issue-31-terminology/README.md)
 - [#310](https://github.com/gewill/OpenCCman/issues/310) **本版评估已完成。** 五项能力的取舍与重新评估条件见下表。v2.4 继续采用 16 个官方配置。
 
