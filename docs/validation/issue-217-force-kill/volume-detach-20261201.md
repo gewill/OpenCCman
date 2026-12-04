@@ -47,3 +47,14 @@ hdiutil detach "$READONLY_MOUNT"
 探针源码 SHA-256 为 `76498bb4d3f9f9e18acbe2235ccb65d9fed080efc7ba21040d4af813046a9b2b`。
 
 Release 二进制 SHA-256 为 `7d8802aa536b4da482a6f1caed5ffb917de8b34301e5c3eb48096790f1a06063`。
+
+## 2026-12-04 开发签名沙盒 App 与 Finder 实测
+
+在 macOS 27.2.1、Xcode 27.2（27B52）从干净的 `ad5f04854bb7cb3ab98cc334626d712f220734af` 构建 arm64 Debug。构建时关闭自动签名，复制产物后对隔离包 `org.gewill.OpenCCman.Remount217QA` 使用 Apple Development 签名，通过严格签名验证，并读回 App Sandbox 和用户所选文件读写权限。启动参数 `-isPro YES` 仅用于这个测试进程。
+
+1. 在原生面板导入 12,600,001 字节合成稿（「头发和干杯。」重复 700,000 次，末尾一个 LF），选择简体到 OpenCC 繁体。在专用 128 MiB APFS 磁盘映像内选择已有的 31 字节哨兵目标并确认覆盖。独立辅助进程持有该目标的文件协调写入权。
+2. 强制卸载前核对映像路径与实际挂载点、协调标记、哨兵完整字节，以及恢复记录所指暂存文件的全文。暂存已等于独立构造的「頭髮和乾杯。」重复相同次数加 LF。仅强制卸载这张映像后放行协调器。任务面板报告转换停止、临时文件未能删除，并显示旧挂载位置下的临时目录。
+3. 正常退出测试包，把同一映像只读挂到新的空目录，再启动。展开恢复提醒后，界面仍显示旧绝对文件路径，说明文字要求挂载点变化时使用新位置。在 Finder 的「前往文件夹」中将路径的旧挂载前缀替换为新挂载点，进入对应临时目录，看到同名 TXT。新位置的完整暂存文件与独立预期逐字节相同，目标文件仍等于原哨兵。
+4. 点击关闭提醒后，界面提醒消失，容器内恢复记录数为零。再次比较暂存正文和旧目标，两者均保持原值，原稿哈希也与初始值一致。随后卸载测试映像。
+
+本机证据目录为 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/217-signed-remount-20261204-muWxzj/`。其中 `source-commit.txt`、`source-status.txt`、`build.log`、`signed-hashes.txt` 标识构建来源与产物；`attach.plist`、`reattach.plist`、`stage-relative.txt` 记录挂载位置与卷内相对路径；`fixtures.json` 与 `after-dismiss.sha256` 可对照三份文件的大小或哈希。签名身份与严格验证输出分别保存在 `signature-details.txt`、`signature-verify.txt`，复核时主程序与 dylib 的哈希均与测试前一致。界面观察见操作者文字记录 `ui-observation.txt`。本次覆盖替换已有目标前的逻辑卸载、英文提示及 Finder 手动定位。物理拔盘和分发签名包仍未验证。
