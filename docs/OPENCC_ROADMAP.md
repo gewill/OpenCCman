@@ -2,7 +2,7 @@
 
 ## [v2.4 版本排期](https://github.com/gewill/OpenCCman/milestone/4)
 
-以下 13 项归入 v2.4。进度截至 2026-12-02 的 `develop` 提交 `81fa571`。TestFlight 2.4（66）的验收对应较早的 `acaef92`。后续合入的改动须用新候选包复验，包括日文汉字字形互转、多配置预览、本地历史、图片取字、Mac 大文件恢复提示和服务菜单的长稿帮助。发版日期另定。
+以下 13 项归入 v2.4。进度截至 2026-12-04 的 `develop` 提交 `c98782d`。TestFlight 2.4（66）的验收对应较早的 `acaef92`。后续合入的改动须用新候选包复验，包括日文汉字字形互转、多配置预览、本地历史、图片取字、Mac 大文件恢复提示和服务菜单的长稿帮助。发版日期另定。
 
 ### 来源与目标转换
 
@@ -10,9 +10,9 @@
 
 ### 系统入口与文件可靠性
 
-- [#308](https://github.com/gewill/OpenCCman/issues/308) **等待前置验收。** Shortcuts 目前提供四个预设。待 #26 关闭且 #305 的配置稳定后再扩展选择，并更新服务菜单与帮助说明。升级后须用原先保存的捷径直接运行，并与工作区相同配置的输出逐字节比较。[现有动作与系统验收](validation/issue-26-shortcuts/README.md)
+- [#308](https://github.com/gewill/OpenCCman/issues/308) **等待前置验收。** Mac TestFlight 2.4（66）已运行 Shortcuts 的四个预设，短稿输出与锁定引擎逐字节一致，主页次数保持不变。[签名包实测](validation/issue-26-shortcuts/mac-signed-presets-20261203.md) 待 #26 关闭且 #305 的配置稳定后再扩展选择，并更新服务菜单与帮助说明。升级后须用原先保存的捷径直接运行，并与工作区相同配置的输出逐字节比较。[现有动作与系统验收](validation/issue-26-shortcuts/README.md)
 - [#22](https://github.com/gewill/OpenCCman/issues/22) **已验两个真实宿主。** 对无行尾空格、有末尾 LF 的 10 MiB 稿件，TextEdit 和 Xcode 各三次保存都与 OpenCC 参照逐字节一致。Xcode 对含行尾空格的样本有改写。保留现有服务容量策略，帮助页推荐长稿或格式敏感稿件走文件转换。暂停测试服务提供者后，已在两个宿主触发超时并验证重试。TextEdit 在提供者恢复后、主动重试前的多时点观察仍待补齐。自然负载导致的超时和最低 macOS 尚未验证。[等待时间与实存文件](performance/services/2026-11-28-real-hosts/README.md) · [超时记录](performance/services/2026-11-28-real-hosts/late-reply.md)
-- [#217](https://github.com/gewill/OpenCCman/issues/217) **恢复提示已合入。** 本机开发签名沙盒 App 在写入中和提交前强退后均保住原稿与已有目标，提交前实验所用包的精确源码提交未核实。服务探针验证了 Sequoia 副本断电重试和源卷／目标卷逻辑卸载。目标卷改挂到其他位置时需按卷内相对路径寻找残留。iCloud 拒绝了读取中移除下载的请求。物理拔盘、沙盒 App 在外卷重挂后的提示、读取中实际被驱逐及服务端下载失败仍待验收。[写入中强退](validation/issue-217-force-kill/recovery-notice-20261201.md) · [提交前强退](validation/issue-217-force-kill/signed-before-commit-20261202.md) · [虚拟断电](validation/issue-217-force-kill/vm-power-loss-20261201.md) · [卷断连与重挂](validation/issue-217-force-kill/volume-detach-20261201.md) · [iCloud 驱逐请求](validation/issue-217-force-kill/icloud-active-eviction-20261202.md)
+- [#217](https://github.com/gewill/OpenCCman/issues/217) **恢复提示已合入。** 本机开发签名沙盒 App 在写入中和提交前强退后均保住原稿与已有目标，提交前实验所用包的精确源码提交未核实。服务探针验证了 Sequoia 副本断电重试和源卷／目标卷逻辑卸载。在开发签名沙盒 App 中，另已实测目标卷逻辑卸载：重启后恢复提醒保留旧路径，按提示切换到新挂载位置后，Finder 能找到完整的暂存正文，原稿和旧目标保持完整。iCloud 拒绝了读取中移除下载的请求。物理拔盘、读取中实际被驱逐及服务端下载失败仍待验收。[写入中强退](validation/issue-217-force-kill/recovery-notice-20261201.md) · [提交前强退](validation/issue-217-force-kill/signed-before-commit-20261202.md) · [虚拟断电](validation/issue-217-force-kill/vm-power-loss-20261201.md) · [卷断连与重挂](validation/issue-217-force-kill/volume-detach-20261201.md) · [iCloud 驱逐请求](validation/issue-217-force-kill/icloud-active-eviction-20261202.md)
 
 ### 选择合适的转换配置
 
@@ -22,7 +22,7 @@
 ### 结果校对与本地历史
 
 - [#307](https://github.com/gewill/OpenCCman/issues/307) **等待上游正式接口。** 截至上述日期，OpenCC 最新正式版为 1.4.2。待 1.4.3 正式发布并由 SwiftyOpenCC 导出候选接口，再复用 #27 的快照实现标注、改选与纯文本导出。[上游正式版](https://github.com/BYVoid/OpenCC/releases/tag/ver.1.4.2)
-- [#28](https://github.com/gewill/OpenCCman/issues/28) **已合入。** 默认关闭，开启后只在本机保存主页成功转换的原文、结果、配置和时间，最多 20 条、合计 10 MiB、保留 7 天。支持恢复、逐条删除和清空。关闭后停止新增，已有记录继续按期清理。iOS 模拟器已验证开关写入失败后显式重试，历史存档及当前稿件均保留。[存储与恢复验收](validation/issue-28-local-history/README.md) · [开关重试实测](validation/issue-28-local-history/retry-20261202.md)
+- [#28](https://github.com/gewill/OpenCCman/issues/28) **已合入。** 默认关闭，开启后只在本机保存主页成功转换的原文、结果、配置和时间，最多 20 条、合计 10 MiB、保留 7 天。支持恢复、逐条删除和清空。关闭后停止新增，已有记录继续按期清理。iPhone 模拟器上，预览选用台湾配置后编辑原文，再转换并恢复历史，已核对恢复的正文和配置。[预览与历史联动](validation/issue-309-preview/edit-history-20261203.md) iOS 模拟器已验证开关写入失败后显式重试，历史存档及当前稿件均保留。[存储与恢复验收](validation/issue-28-local-history/README.md) · [开关重试实测](validation/issue-28-local-history/retry-20261202.md)
 
 ### 大文件容量扩展
 
