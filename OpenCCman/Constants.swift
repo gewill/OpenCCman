@@ -3,23 +3,17 @@ import Foundation
 import Neumorphic
 import SwiftUI
 
-enum ChineseLanguageConstant: String {
-  case zh_Hans = "zh-Hans"
-  case zh_Hant = "zh-Hant"
-  case languageCode = "zh"
-  case simpleScriptCode = "Hans"
-  case traditionalScriptCode = "Hant"
-}
-
 enum LocaleConstants: String, CaseIterable, Identifiable, Pickable {
   case system
   case en
   case zh_Hans
-  case zh_Hant
+  case zh_Hant // Legacy raw value for Taiwan Traditional Chinese.
+  case zh_Hant_HK
+  case ja
 
   var identifier: String {
     switch self {
-    case .system: return Self.systemIdentifier
+    case .system: return Self.systemPreferredLocale.identifier
     default: return rawValue
     }
   }
@@ -27,45 +21,23 @@ enum LocaleConstants: String, CaseIterable, Identifiable, Pickable {
   /// BCP-47 tag for `AppleLanguages` and bundle lookup; `identifier` keeps the
   /// underscore form the SDK bridge and its regression check already expect.
   var languageTag: String {
-    identifier.replacingOccurrences(of: "_", with: "-")
+    if self == .system { return Self.systemPreferredLocale.languageTag }
+    if self == .zh_Hant { return "zh-Hant-TW" }
+    return identifier.replacingOccurrences(of: "_", with: "-")
   }
 
   var locale: Locale {
-    switch self {
-    case .system: return .current
-    default: return Locale(identifier: languageTag)
-    }
+    Locale(identifier: languageTag)
   }
 
-  /// `.system` removes the app's `AppleLanguages` override, so the preferred
-  /// list is the system's own. Do not read `Locale.current` here: the override
-  /// pollutes it while another language is active.
-  static var systemIdentifier: String {
-    resolveIdentifier(from: Locale.preferredLanguages.first)
-  }
-
-  /// The real system language even while the app overrides `AppleLanguages`,
-  /// read from the global domain instead of the app's own defaults.
   static var systemPreferredLocale: LocaleConstants {
     let global = Foundation.UserDefaults(suiteName: ".GlobalPreferences")?
       .array(forKey: appleLanguagesKey) as? [String]
-    let preferred = global?.first ?? Locale.preferredLanguages.first
-    return LocaleConstants(rawValue: resolveIdentifier(from: preferred)) ?? .zh_Hant
+    return resolve(preferences: global ?? Locale.preferredLanguages)
   }
 
-  private static func resolveIdentifier(from preferred: String?) -> String {
-    guard let preferred else { return Self.zh_Hant.rawValue }
-    let tag = preferred.replacingOccurrences(of: "_", with: "-")
-    if tag.hasPrefix(ChineseLanguageConstant.languageCode.rawValue) {
-      return tag.contains(ChineseLanguageConstant.simpleScriptCode.rawValue)
-        ? Self.zh_Hans.rawValue
-        : Self.zh_Hant.rawValue
-    }
-    let languageCode = tag.split(separator: "-").first.map(String.init) ?? tag
-    if notChineseLanguages.map({ $0.rawValue }).contains(languageCode) {
-      return languageCode
-    }
-    return Self.zh_Hant.rawValue
+  static func resolve(preferences: [String]) -> LocaleConstants {
+    preferences.lazy.compactMap { match(tag: $0) }.first ?? .en
   }
 
   // MARK: - AppleLanguages
@@ -107,8 +79,7 @@ enum LocaleConstants: String, CaseIterable, Identifiable, Pickable {
   /// The stored choice, without migrating or writing anything, so callers on the
   /// launch path can read it before the migration runs.
   static var savedSelection: LocaleConstants {
-    if let tag = appDomainAppleLanguages?.first,
-       let matched = match(tag: tag) {
+    if let matched = appDomainAppleLanguages?.lazy.compactMap({ match(tag: $0) }).first {
       return matched
     }
     if let rawValue = UserDefaults.standard.string(forKey: UserDefaultsKeys.selectedLocale.rawValue),
@@ -119,24 +90,21 @@ enum LocaleConstants: String, CaseIterable, Identifiable, Pickable {
   }
 
   static func match(tag: String) -> LocaleConstants? {
-    let normalized = tag.replacingOccurrences(of: "_", with: "-")
-    let selectable = allCases.filter { $0 != .system }
-    if let exact = selectable.first(where: { $0.languageTag == normalized }) {
-      return exact
-    }
-    if let prefixed = selectable.first(where: { normalized.hasPrefix($0.languageTag) }) {
-      return prefixed
-    }
-    return LocaleConstants(rawValue: resolveIdentifier(from: normalized))
-  }
-
-  static var chineseLanguages: [LocaleConstants] {
-    [.zh_Hans, .zh_Hant]
-  }
-
-  static var notChineseLanguages: [LocaleConstants] {
-    Self.allCases.filter {
-      Self.chineseLanguages.contains($0) == false
+    let locale = Locale(identifier: tag.replacingOccurrences(of: "_", with: "-"))
+    switch locale.languageCode?.lowercased() {
+    case "en": return .en
+    case "ja": return .ja
+    case "zh", "yue":
+      if locale.scriptCode == "Hans" { return .zh_Hans }
+      switch locale.regionCode {
+      case "HK", "MO": return .zh_Hant_HK
+      case "TW": return .zh_Hant
+      case "CN", "SG": return locale.scriptCode == "Hant" ? .zh_Hant : .zh_Hans
+      default:
+        if locale.languageCode == "yue" { return .zh_Hant_HK }
+        return locale.scriptCode == "Hant" ? .zh_Hant : .zh_Hans
+      }
+    default: return nil
     }
   }
 
@@ -145,16 +113,27 @@ enum LocaleConstants: String, CaseIterable, Identifiable, Pickable {
     case .system: return "Follow system"
     case .en: return "English"
     case .zh_Hans: return "简体中文"
-    case .zh_Hant: return "繁體中文"
+    case .zh_Hant: return "繁體中文（台灣）"
+    case .zh_Hant_HK: return "繁體中文（香港）"
+    case .ja: return "日本語"
+    }
+  }
+
+  private var websiteLanguage: String {
+    switch self {
+    case .system: return Self.systemPreferredLocale.websiteLanguage
+    case .zh_Hant, .zh_Hant_HK: return "zh-Hant"
+    case .ja, .en: return "en"
+    case .zh_Hans: return "zh-Hans"
     }
   }
 
   var helpUrl: String {
-    "https://openccman.gewill.org/\(languageTag)/support.html"
+    "https://openccman.gewill.org/\(websiteLanguage)/support.html"
   }
 
   var privacyUrl: String {
-    "https://openccman.gewill.org/\(languageTag)/privacy.html"
+    "https://openccman.gewill.org/\(websiteLanguage)/privacy.html"
   }
 
   var id: LocaleConstants { self }

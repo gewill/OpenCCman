@@ -14,7 +14,7 @@ cat > "$audit_dir/Labels.bundle/Contents/Info.plist" <<'PLIST'
   <key>CFBundleDevelopmentRegion</key><string>en</string>
 </dict></plist>
 PLIST
-for locale in en zh-Hans zh-Hant; do
+for locale in en zh-Hans zh-Hant zh-Hant-HK ja; do
   mkdir "$audit_dir/Labels.bundle/Contents/Resources/$locale.lproj"
   cp "$repo_root/OpenCCman/$locale.lproj/Localizable.strings" \
     "$audit_dir/Labels.bundle/Contents/Resources/$locale.lproj/Localizable.strings"
