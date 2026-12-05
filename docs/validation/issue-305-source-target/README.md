@@ -47,14 +47,20 @@ iPhone 17 模拟器，iOS 27.0，同一隔离 Bundle ID，两个 Debug 构建均
 - `python3 Tests/Benchmarks/test_app_performance_report.py` 通过 19 项。当前配置缺失或记录码错误会被拒绝；历史七配置的完整报告仍可读取。
 - 私有窗口诊断分别用 `--cycles` 和 `--documents` 准备，两个 arm64 macOS Release 构建通过。本次未执行这两个独立的窗口生命周期场景。
 
-## 关闭标准核对（2026-11-17 更新）
+## 候选包证据索引（截至 2.4 build 67）
+
+- **旧设置。** [build 66 的跨进程模型对照及真机入口](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240179776)区分了两种旧组合：内置台湾预设在两版都输出「裡」；旧自定义 OpenCC 繁体加台湾词组改用 `s2twp` 后，样例中的「裏」变为「裡」。Mac 回装 2.3 再升级时保留原偏好容器，验证了香港预设保留；升级前的新键读数缺失，无法凭该次 Mac 运行判断首次迁移分支。[Mac 覆盖记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240040015)。66 → 67 的两端预设及全文读数见 [build 67 TestFlight 记录](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7411765671)。
+- **真机文件入口。** iPhone 16 Pro 的 TestFlight build 66 通过「导入 TXT」转换 10,485,832 字节，配置为 `t2tw`。从手机取回原稿和导出文件，分别与输入及独立 OpenCC 1.4.2 参照逐字节一致。[文件哈希与步骤](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240179776)
+- **模型与服务调用。** 在 Mac 上由 build 66 源码 `acaef92` 编译探针，14 个配置分别经编辑器模型、系统服务处理方法、快捷键回调所用转换调用、单文件、批量和移动大文件服务比较，共 84 项。系统服务使用独立粘贴板，快捷键未发送系统按键，批量使用注入的测试资格，移动服务运行于 Mac。12 月 2 日复核重算 14 份参照，逐字节比对了留存的 42 份文件输出；其余三条调用路径以当时的矩阵日志为据。[原始矩阵与候选 CI](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240403372)
+
+## 关闭标准核对（截至 2.4 build 67）
 
 | 关闭标准 | 状态 | 证据 |
 | --- | --- | --- |
 | 每一种合法组合对应唯一的官方配置；不合法组合不可选或有说明 | 已满足 | 见下文「规则」。`check-core` 逐格核对 4 × 4 组合：10 个合法组合加上地域用词，得到 14 个官方配置；不合法组合会改为默认目标。界面上不合法的目标置灰（见「截图与录像」） |
 | 老用户设置迁移后输出不变 | 已满足（含决定的例外） | `check-core` 覆盖旧设置全部 72 种组合；Mac 与 iPhone 各有一份迁移样本。唯一的变化是「OpenCC 繁体＋台湾模式」改为 `s2twp`，按决定在 What's New 2.4 说明 |
-| iPhone、iPad、Mac 截图与录像，覆盖键盘操作；VoiceOver 复核或注明未验证 | 部分满足 | 三端截图与录像见下文。Mac 的键盘操作已录像（见「Mac 前台核对」）；**iPad 硬件键盘未测**。**VoiceOver 体验未验证**，只核对了无障碍树里的标签、选中与不可用状态 |
-| 四个入口输出一致；三语文案齐全；两端构建通过 | 基本满足 | Mac 上的编辑器、服务、全局快捷键、大文件与批量都用新配置实测通过（见「Mac 前台核对」）；iPhone、iPad 的编辑器已实测。三语文案与两端构建均通过。**iOS 大文件未做实机运行**，服务层由 `check-mobile-file-jobs.py` 覆盖 |
+| iPhone、iPad、Mac 截图与录像，覆盖键盘操作；VoiceOver 复核或注明未验证 | 部分满足 | 三端截图与录像见下文。Mac 的键盘操作已录像（见「Mac 前台核对」）；[iPadOS 17.5 模拟器横屏 ⌘T](https://github.com/gewill/OpenCCman/issues/305#issuecomment-7240179776) 已验证，**实体 iPad 外接键盘未测**。**VoiceOver 体验未验证**，只核对了无障碍树里的标签、选中与不可用状态 |
+| 四个入口输出一致；三语文案齐全；两端构建通过 | 部分满足 | Mac 前台操作见下文历史构建记录。build 66 的 iPhone 文件入口与 Mac 调用矩阵见上方索引；该候选的三语检查和两端构建均通过。build 67 的四入口完整矩阵仍待验 |
 
 ## 规则
 
@@ -223,7 +229,7 @@ Mac 的 What's New 2.4：
 
 - **iPad 键盘操作**：硬件键盘没测；Mac 的键盘操作已核对。
 - **VoiceOver**：体验未验证。
-- **iOS 大文件**：没有实机运行，服务层由 `check-mobile-file-jobs.py` 覆盖。
+- **iOS 大文件**：上述单文件样本仅覆盖 build 66 的一个配置与大小。100 MiB 与低内存设备已有独立的[容量验收记录及待测项目（#260）](https://github.com/gewill/OpenCCman/issues/260)。
 - iPadOS 17.5 的后续模拟器验收覆盖[英文 XXXL 竖屏全屏及台前调度窄窗的滚动、点按与转换](ipad17-portrait.md)。iPadOS 15–16 设置弹窗仍待实测，最低系统验收由 #16 承接。
 - **窗口驱动**：两个 Release 诊断产物已完成编译，运行边界见上方 2026-11-28 记录。
 
