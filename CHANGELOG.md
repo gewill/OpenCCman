@@ -13,7 +13,14 @@ are grouped with the later 1.1 source snapshot rather than assigned release date
 
 ## [Unreleased]
 
+## 2.4
+
+
 ### Added
+
+- The interface now supports Taiwan and Hong Kong Traditional Chinese and
+  Japanese. The previous Traditional Chinese preference keeps the Taiwan
+  interface. In Japanese, online help and the privacy policy open in Japanese.
 
 - Choose a conversion by source and target standard, as on the OpenCC web
   converter: Simplified Chinese, OpenCC Traditional, Taiwan Traditional and
