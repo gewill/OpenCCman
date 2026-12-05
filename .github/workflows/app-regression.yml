@@ -78,9 +78,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  storekit:
+    name: StoreKit transactions
+    if: github.event_name != 'workflow_dispatch' || (!inputs.measure_app_baseline && !inputs.compare_workspace_editor && !inputs.build_window_lifecycle && !inputs.automatic_window_lifecycle && !inputs.cycle_window_lifecycle && !inputs.document_window_lifecycle && !inputs.profile_document_stages && !inputs.active_anchor_window_lifecycle && !inputs.diagnose_editor_anchor && !inputs.diagnose_window_lifetime)
+    runs-on: macos-26
+    timeout-minutes: 10
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Record StoreKit environment and source
+        run: |
+          sw_vers
+          xcodebuild -version
+          git rev-parse HEAD
+      - name: Check local StoreKit transactions
+        run: bash scripts/check-storekit.sh "${{ runner.temp }}/openccman-storekit"
+      - name: Upload StoreKit failure evidence
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: storekit-failure
+          path: |
+            ${{ runner.temp }}/openccman-storekit/xcodebuild.log
+            ${{ runner.temp }}/openccman-storekit/StoreKit.xcresult
+          if-no-files-found: ignore
+
   regression:
     name: App Regression
-    if: github.event_name != 'workflow_dispatch' || (!inputs.measure_app_baseline && !inputs.compare_workspace_editor && !inputs.build_window_lifecycle && !inputs.automatic_window_lifecycle && !inputs.cycle_window_lifecycle && !inputs.document_window_lifecycle && !inputs.profile_document_stages && !inputs.active_anchor_window_lifecycle && !inputs.diagnose_editor_anchor && !inputs.diagnose_window_lifetime)
+    needs: storekit
+    # Run the remaining checks even if StoreKit fails; the final gate fails closed.
+    if: always() && (github.event_name != 'workflow_dispatch' || (!inputs.measure_app_baseline && !inputs.compare_workspace_editor && !inputs.build_window_lifecycle && !inputs.automatic_window_lifecycle && !inputs.cycle_window_lifecycle && !inputs.document_window_lifecycle && !inputs.profile_document_stages && !inputs.active_anchor_window_lifecycle && !inputs.diagnose_editor_anchor && !inputs.diagnose_window_lifetime))
     runs-on: ${{ inputs.regression_system == 'macos-26' && 'macos-26' || 'macos-15' }}
     timeout-minutes: 20
     env:
@@ -102,7 +132,9 @@ jobs:
           git rev-parse HEAD
           shasum -a 256 OpenCCman.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
       - name: Check validation scripts propagate failures
-        run: python3 Tests/Regression/CheckScriptChecks.py
+        run: |
+          python3 Tests/Regression/CheckScriptChecks.py
+          python3 Tests/Regression/StoreKitWorkflowChecks.py
       - name: Check project and source syntax
         run: bash scripts/check-project.sh
       - name: Check local QA build artifact identity
@@ -140,17 +172,6 @@ jobs:
         run: python3 scripts/check-introspection.py
       - name: Check Pro access updates
         run: bash scripts/check-pro-access.sh
-      - name: Check local StoreKit transactions
-        run: bash scripts/check-storekit.sh "${{ runner.temp }}/openccman-storekit"
-      - name: Upload StoreKit failure evidence
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: storekit-failure
-          path: |
-            ${{ runner.temp }}/openccman-storekit/xcodebuild.log
-            ${{ runner.temp }}/openccman-storekit/StoreKit.xcresult
-          if-no-files-found: ignore
       - name: Check quota reservations
         run: bash scripts/check-quota.sh
       - name: Check What’s New presentation and localizations
@@ -203,6 +224,16 @@ jobs:
           name: macos-validation-app
           path: ${{ runner.temp }}/OpenCCman-validation.zip
           retention-days: 7
+
+      - name: Require StoreKit success
+        if: always()
+        env:
+          STOREKIT_RESULT: ${{ needs.storekit.result }}
+        run: |
+          if [[ "$STOREKIT_RESULT" != success ]]; then
+            echo "StoreKit transactions did not succeed: $STOREKIT_RESULT"
+            exit 1
+          fi
 
   app-icon:
     name: App icon

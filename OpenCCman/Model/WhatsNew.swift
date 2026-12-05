@@ -40,6 +40,9 @@ struct WhatsNewRelease: Identifiable {
       return WhatsNewRelease(version: version, cards: [
         Card(id: "source_target", symbol: "arrow.left.arrow.right"),
         Card(id: "taiwan_phrases", symbol: "character.bubble"),
+        Card(id: "configuration_preview", symbol: "list.bullet.rectangle"),
+        Card(id: "image_text", symbol: "text.viewfinder"),
+        Card(id: "history", symbol: "clock.arrow.circlepath"),
       ])
     default:
       return nil

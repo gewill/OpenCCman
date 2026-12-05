@@ -1,19 +1,19 @@
 // MARK: - Common
-"OK" = "好的";
+"OK" = "確定";
 "Done" = "完成";
 "Back" = "返回";
 "workspace_settings_sidebar" = "空間足夠時顯示轉換側欄";
 "Not found" = "未找到";
 
 // MARK: - Setttings
-"Settings" = "設置";
+"Settings" = "設定";
 
-"App Icon" = "應用圖標";
-"App Version" = "應用版本";
-"Review on App Store" = "去App Store評價";
-"Privacy Policy" = "隱私政策";
+"App Icon" = "App 圖像";
+"App Version" = "App 版本";
+"Review on App Store" = "在 App Store 評分";
+"Privacy Policy" = "隱私權政策";
 
-"Open Source" = "開源庫";
+"Open Source" = "開放原始碼套件";
 "Type" = "類型";
 "Version" = "版本";
 "Unknown" = "未知";
@@ -30,12 +30,12 @@
 "Light" = "淺色";
 "Dark" = "深色";
 
-"Haptic Feedback" = "觸感反饋";
+"Haptic Feedback" = "觸覺回饋";
 
 // MARK: - IAP
 "Pro" = "會員";
-"Restore" = "恢復購買";
-"Buy Now" = "立即開通";
+"Restore" = "回復購買";
+"Buy Now" = "立即購買";
 "pro_lifetime" = "終身會員";
 "Premium features: " = "會員功能：";
 "Free features: " = "免費功能：";
@@ -52,9 +52,9 @@
 "My more apps:" = "我的更多應用：";
 "An iPerf3 tool" = "一個 iPerf3 工具";
 "Auto clicker for Mac" = "自動點擊器Mac版本";
-"Secret Diary" = "祕密日記";
+"Secret Diary" = "秘密日記";
 "password notes" = "帶密碼的記事本";
-"Get" = "獲取";
+"Get" = "取得";
 
 // MARK: - Options
 "Simplified Chinese" = "簡體中文";
@@ -67,7 +67,7 @@
 "HongKong Idiom" = "香港模式";
 
 // MARK: - Home
-"Convert Chinese text with [OpenCC](https://github.com/BYVoid/OpenCC)" = "使用[OpenCC](https://github.com/BYVoid/OpenCC)轉換中文文本";
+"Convert Chinese text with [OpenCC](https://github.com/BYVoid/OpenCC)" = "使用[OpenCC](https://github.com/BYVoid/OpenCC)轉換中文文字";
 "Target Language" = "目標語言";
 "Variant" = "異體字轉換";
 "Region Idiom" = "地域用詞轉換";
@@ -94,16 +94,16 @@
 "Convert" = "轉換";
 
 // MARK: - Feedback
-"Feedback" = "反饋";
-"Thank you for using %@. We are always looking for ways to improve the app and your feedback is an important part of that process. If you have any suggestions or ideas, please let us know." = " 感謝您選擇使用%@。我們一直致力於改進我們的應用程序，您的反饋對我們來說非常重要。如果您有任何建議或想法，請隨時與我們分享。";
+"Feedback" = "意見回饋";
+"Thank you for using %@. We are always looking for ways to improve the app and your feedback is an important part of that process. If you have any suggestions or ideas, please let us know." = "感謝您選擇使用%@。我們一直致力於改進我們的App，您的意見回饋對我們來說非常重要。如果您有任何建議或想法，請隨時與我們分享。";
 
 // MARK: - Help
-"Help" = "幫助";
+"Help" = "說明";
 "Online help" = "線上說明";
-"help_intro" = "中文簡繁轉換開源項目，支持詞彙級別的轉換、異體字轉換和地區習慣用詞轉換（中國大陸、臺灣、香港、日本新字體）。不提供普通話與粵語的轉換。";
+"help_intro" = "中文簡繁轉換開放原始碼專案，支援詞彙級別的轉換、異體字轉換和地區習慣用詞轉換（中國大陸、臺灣、香港、日本新字體）。不提供普通話與粵語的轉換。";
 
 "help_features_title" = "特點";
-"help_features_content" = "嚴格區分「一簡對多繁」和「一簡對多異」。\n完全兼容異體字，可以實現動態替換。\n嚴格審校一簡對多繁詞條，原則爲「能分則不合」。\n支持中國大陸、臺灣、香港異體字和地區習慣用詞轉換，如「裏」「裡」、「鼠標」「滑鼠」。";
+"help_features_content" = "嚴格區分「一簡對多繁」和「一簡對多異」。\n完整支援異體字，可以實現動態替換。\n嚴格審校一簡對多繁詞條，原則爲「能分則不合」。\n支援中國大陸、臺灣、香港異體字和地區習慣用詞轉換，如「裏」「裡」、「鼠標」「滑鼠」。";
 
 "help_global_service_title" = "全域服務 (macOS)";
 "help_global_service_intro" = "OpenCCman 提供多種方式在任何應用程式中轉換中文文字：";
@@ -113,8 +113,8 @@
 "help_method1_content_macos27" = "OpenCCman 提供兩種右鍵服務：\n\n• 「Convert Chinese Text with OpenCCman」- 依目前設定轉換選取的文字，並直接取代原文\n• 「Open Selected Text in OpenCCman」- 開啟應用程式，將選取文字載入以便手動轉換\n\n1. 在支援「服務」的應用程式（如文字編輯）中選取文字\n2. 右鍵點擊並從「服務」選單中選擇您偏好的服務\n3. 轉換服務：文字將轉換並直接取代\n4. 開啟服務：OpenCCman 將開啟並載入文字，準備進行轉換\n\n使用服務不需要「裝置控制和資料取用」權限。";
 
 "help_method2_title" = "方法二：全域鍵盤快速鍵";
-"help_method2_content" = "OpenCCman 提供兩種全域鍵盤快速鍵：\n\n• 轉換選取文字（預設：⌘⌥T）：拷貝、轉換並貼回可編輯的文字欄位，不開啟主視窗；在終端機中，或貼上後原文仍在選取範圍內時，OpenCCman 會顯示原文和結果\n• 開啟選取文字（預設：⌘⌥R）：在 OpenCCman 中開啟選取文字以便手動轉換\n\n1. 在「設定 > 全域快速鍵」中設定按鍵並授予輔助使用權限\n2. 選取要轉換的中文文字\n3. 按下快速鍵，完成前保持應用程式與選取文字不變\n\n偵測到輸入、前景應用程式、剪貼板或選取文字變更時，會取消取代。失敗提示與成功提示可分別開關。";
-"help_method2_content_macos27" = "OpenCCman 提供兩種全域鍵盤快速鍵：\n\n• 轉換選取文字（預設：⌘⌥T）：拷貝、轉換並貼回可編輯的文字欄位，不開啟主視窗；在終端機中，或貼上後原文仍在選取範圍內時，OpenCCman 會顯示原文和結果\n• 開啟選取文字（預設：⌘⌥R）：在 OpenCCman 中開啟選取文字以便手動轉換\n\n1. 在「設定 > 全域快速鍵」中設定按鍵並授予「裝置控制和資料取用」權限\n2. 選取要轉換的中文文字\n3. 按下快速鍵，完成前保持應用程式與選取文字不變\n\n偵測到輸入、前景應用程式、剪貼板或選取文字變更時，會取消取代。失敗提示與成功提示可分別開關。";
+"help_method2_content" = "OpenCCman 提供兩種全域鍵盤快速鍵：\n\n• 轉換選取文字（預設：⌘⌥T）：拷貝、轉換並貼回可編輯的文字欄位，不開啟主視窗；在終端機中，或貼上後原文仍在選取範圍內時，OpenCCman 會顯示原文和結果\n• 開啟選取文字（預設：⌘⌥R）：在 OpenCCman 中開啟選取文字以便手動轉換\n\n1. 在「設定 > 全域快速鍵」中設定按鍵並授予輔助使用權限\n2. 選取要轉換的中文文字\n3. 按下快速鍵，完成前保持應用程式與選取文字不變\n\n偵測到輸入、前景應用程式、剪貼簿或選取文字變更時，會取消取代。失敗提示與成功提示可分別開關。";
+"help_method2_content_macos27" = "OpenCCman 提供兩種全域鍵盤快速鍵：\n\n• 轉換選取文字（預設：⌘⌥T）：拷貝、轉換並貼回可編輯的文字欄位，不開啟主視窗；在終端機中，或貼上後原文仍在選取範圍內時，OpenCCman 會顯示原文和結果\n• 開啟選取文字（預設：⌘⌥R）：在 OpenCCman 中開啟選取文字以便手動轉換\n\n1. 在「設定 > 全域快速鍵」中設定按鍵並授予「裝置控制和資料取用」權限\n2. 選取要轉換的中文文字\n3. 按下快速鍵，完成前保持應用程式與選取文字不變\n\n偵測到輸入、前景應用程式、剪貼簿或選取文字變更時，會取消取代。失敗提示與成功提示可分別開關。";
 
 "help_service_tip" = "如需用快速鍵直接取代文字，可在「系統設定 > 鍵盤 > 鍵盤快速鍵 > 服務 > 文字」中為「Convert Chinese Text with OpenCCman」設定快速鍵。";
 
@@ -125,7 +125,7 @@
 "help_conclusion_macos27" = "在支援的可編輯文字欄位中，可用轉換快速鍵原位取代文字；轉換期間偵測到變更時會取消取代。服務是不需要「裝置控制和資料取用」權限的替代方式。如需在 OpenCCman 中檢視或調整設定，請使用「開啟選取文字」。";
 
 // MARK: - Services
-"Convert Chinese Text with OpenCCman" = "使用 OpenCCman 轉換中文文本";
+"Convert Chinese Text with OpenCCman" = "使用 OpenCCman 轉換中文文字";
 "Open Selected Text in OpenCCman" = "在 OpenCCman 中開啟選取文字";
 
 // MARK: - Shortcut Settings
@@ -133,8 +133,8 @@
 "Shortcut Settings" = "快速鍵設定";
 "Enable Global Shortcut" = "啟用全域快速鍵";
 "Keyboard Shortcut" = "鍵盤快速鍵";
-"Convert Selected Text Shortcut" = "轉換選中文本快速鍵";
-"Open Selected Text Shortcut" = "打開選中文本快速鍵";
+"Convert Selected Text Shortcut" = "轉換選取文字快速鍵";
+"Open Selected Text Shortcut" = "開啟選取文字快速鍵";
 "Convert Selected Text" = "轉換選取文字";
 "Open Selected Text" = "開啟選取文字";
 "Settings" = "設定";
@@ -197,7 +197,7 @@
 "Paste Text" = "貼上文字";
 "Copy Result" = "拷貝結果";
 "previous_result_available" = "仍可匯出上一次成功轉換的結果。";
-"text_file_hint" = "匯入或拖至此處：單個 UTF-8 TXT 檔案或純文字，上限 10 MiB。";
+"text_file_hint" = "匯入或拖至此處：單一 UTF-8 TXT 檔案或純文字，上限 10 MiB。";
 "file_error_type" = "請選擇 UTF-8 編碼的一般 TXT 檔案，或拖入純文字。";
 "file_error_size" = "文字超過 10 MiB 匯入上限。";
 "file_error_encoding" = "檔案不是有效的 UTF-8 編碼。請另存為 UTF-8 後重試。";
@@ -215,7 +215,7 @@
 "whats_new_reliability_title" = "轉換過程，由你掌控";
 "whats_new_reliability_detail" = "取消轉換即可阻止結果寫回。匯入失敗時保留原稿，未完成的轉換不占每日額度。";
 "whats_new_source_target_title" = "依原文與目標選擇轉換";
-"whats_new_source_target_detail" = "與 OpenCC 網頁版一樣，先選原文，再選要轉換為的標準，可一鍵對換。新增 OpenCC 繁體、臺灣正體與香港繁體之間的互轉。";
+"whats_new_source_target_detail" = "如同 OpenCC 網頁版，選擇原文與目標標準，也可一鍵對換。日文選項僅轉換漢字新舊字形，保留原文語言。";
 "whats_new_taiwan_phrases_title" = "臺灣詞組設定更新";
 "whats_new_taiwan_phrases_detail" = "如果你之前選擇了「OpenCC 繁體＋臺灣模式」，現在會改為臺灣正體加臺灣詞組（s2twp），個別異體字與以前不同。";
 
@@ -424,7 +424,7 @@
 
 "shortcut_cancelled_input" = "已取消：偵測到輸入變更或等候逾時，請重新選取文字後再試。";
 
-"shortcut_cancelled_clipboard" = "已取消：剪貼板已變更，已保留您最新拷貝的內容。";
+"shortcut_cancelled_clipboard" = "已取消：剪貼簿已變更，已保留您最新拷貝的內容。";
 
 "shortcut_cancelled_selection" = "已取消取代：選取文字已變更，請重新選取後再試。";
 
@@ -439,12 +439,12 @@
 
 "shortcut_paste_sent" = "轉換結果已傳送至原應用程式。";
 
-"shortcut_clipboard_unreadable" = "已取消：目前剪貼板內容無法完整備份，為避免遺失沒有做任何更動。請先拷貝其他內容後再試。";
+"shortcut_clipboard_unreadable" = "已取消：目前剪貼簿內容無法完整備份，為避免遺失沒有做任何更動。請先拷貝其他內容後再試。";
 "file_recovery_title" = "檢查轉換暫存檔";
 "file_recovery_explanation" = "轉換中斷時，下列位置可能留有內文。可在 Finder 中使用「前往檔案夾」檢查；若外接卷宗已中斷連線，請先重新連接。若掛載位置變更，請使用新位置。關閉此提醒只會清除儲存的路徑。";
 "file_recovery_acknowledge" = "關閉此提醒";
 "ocr_title" = "圖片取字";
-"ocr_review_hint" = "核對辨識出的文字後，可用來取代目前的原文。";
+"ocr_review_hint" = "請先核對文字，再取代原文。如果長截圖的辨識結果有錯漏，可裁切需要的段落，再選取裁好的圖片。";
 "ocr_choose_image" = "選擇圖片";
 "ocr_recognizing" = "正在辨識文字…";
 "ocr_review_text" = "辨識文字";
@@ -465,3 +465,20 @@
 "history_retry" = "重試";
 "history_oversize" = "轉換完成。這筆記錄超過 10 MiB 的容量上限，已略過儲存。";
 "history_unavailable" = "暫時無法讀寫轉換記錄，請在「轉換記錄」中重試。";
+
+"whats_new_configuration_preview_title" = "先比較，再轉換";
+
+"whats_new_configuration_preview_detail" = "對整篇原文或所選片段預覽所有設定，最多 16 KiB UTF-8 文字。預覽和選用設定免費，不扣每日次數。另點「轉換」才更新結果。";
+
+"whats_new_image_text_title" = "從圖片擷取文字";
+
+"whats_new_image_text_detail" = "選擇 PNG、JPEG 或 HEIC，在裝置上辨識文字。先校對和修改，再用作原文。工作區轉換沿用每日次數規則。";
+
+"whats_new_history_title" = "按需儲存轉換記錄";
+
+"whats_new_history_detail" = "記錄預設關閉。在「轉換記錄」啟用後，僅在本機儲存成功的工作區轉換。最多 20 筆、合計 10 MiB、保留 7 天。可還原、刪除單筆或清空。";
+
+"help_workspace_title" = "在工作區處理文字";
+"help_workspace_content" = "在轉換設定中選擇原文與目標標準。日文選項僅轉換漢字字形，保留原文語言。\n\n「比較轉換設定」可比較整篇原文或所選片段，最多 16 KiB UTF-8 文字。預覽和選用設定免費，每日次數用完後仍可使用。選用只修改設定。另點「轉換」才依原有次數規則更新工作區結果。\n\n「圖片取字」在裝置上辨識 PNG、JPEG 和 HEIC。先校對和修改辨識結果，再用作原文。長截圖出現錯漏時，可裁出所需段落。辨識不要求 Pro。工作區轉換沿用原有次數規則。\n\n「轉換記錄」預設關閉。啟用後僅在本機儲存成功的工作區轉換。最多 20 筆、合計 10 MiB、保留 7 天。到期記錄在 App 執行時清理。關閉後停止新增，既有記錄仍可還原或刪除。「清除所有記錄」會全部移除。檔案直接轉換、捷徑和分享表單動作本身不會新增記錄。";
+"pro_lifetime_des" = "一次購買，終身使用。";
+"Email: %@" = "電子郵件：%@";

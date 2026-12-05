@@ -20,6 +20,9 @@ struct ImageTextReview: View {
       if recognizing { ProgressView("ocr_recognizing") }
       if let message { Text(message).appFont(.body) }
       TextEditor(text: $text)
+        #if os(iOS)
+        .autocorrectionDisabled()
+        #endif
         .appFont(.body)
         .accessibilityLabel(Text("ocr_review_text"))
         .disabled(recognizing)
@@ -45,7 +48,6 @@ struct ImageTextReview: View {
     .task(id: imageURL) {
       guard let imageURL else { return }
       recognizing = true
-      text = ""
       message = nil
       defer { if !Task.isCancelled { recognizing = false; self.imageURL = nil } }
       do {

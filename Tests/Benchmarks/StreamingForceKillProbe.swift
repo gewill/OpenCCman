@@ -7,8 +7,8 @@ import OpenCC
 @main enum StreamingForceKillProbe {
   static func main() async throws {
     let args = CommandLine.arguments
-    guard args.count == 3, ["middle", "before-commit", "normal"].contains(args[1]) else {
-      fatalError("Usage: StreamingForceKillProbe <middle|before-commit|normal> <fixture-directory>")
+    guard args.count == 3, ["middle", "before-commit", "normal", "after-reboot"].contains(args[1]) else {
+      fatalError("Usage: StreamingForceKillProbe <middle|before-commit|normal|after-reboot> <fixture-directory>")
     }
 
     let phase = args[1]
@@ -18,15 +18,19 @@ import OpenCC
     let source = try OpenedTextFile(url: fixture.appendingPathComponent("source.txt"))
 
     let recovery = fixture.appendingPathComponent("recovery")
-    if phase == "normal" {
+    let retry = phase == "normal" || phase == "after-reboot"
+    if retry {
       let notices = try FileConversionRecovery.pending(in: recovery)
       precondition(notices.count == 1)
       let stage = try String(contentsOf: stageRecord, encoding: .utf8)
       let temporary = URL(fileURLWithPath: notices[0].temporaryPath)
       precondition(temporary.deletingLastPathComponent().path == stage)
-      precondition(FileManager.default.fileExists(atPath: temporary.path))
+      // macOS may purge the user's TemporaryItems when rebooting the VM.
+      let exists = FileManager.default.fileExists(atPath: temporary.path)
+      if phase == "normal" { precondition(exists) }
+      print("Recorded temporary file present before acknowledgement: \(exists)")
       try notices[0].acknowledge()
-      precondition(FileManager.default.fileExists(atPath: temporary.path))
+      precondition(FileManager.default.fileExists(atPath: temporary.path) == exists)
       try Data(temporary.path.utf8).write(to: fixture.appendingPathComponent("acknowledged-path"))
     }
     let hooks = StreamingTextFileService.Hooks(
@@ -54,7 +58,7 @@ import OpenCC
     )
     let remaining = try FileConversionRecovery.pending(in: recovery)
     precondition(remaining.isEmpty)
-    precondition(phase == "normal", "The parent should have terminated the blocked child")
+    precondition(retry, "The parent should have terminated the blocked child")
   }
 
   private static func holdForParent() -> Never {

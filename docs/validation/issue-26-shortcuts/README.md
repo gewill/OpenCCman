@@ -1,5 +1,13 @@
 # Issue #26: Shortcuts action validation
 
+[2026-12-03 Mac 签名包四预设与零主页扣次](mac-signed-presets-20261203.md)记录系统短稿与锁定 fork 的比较、AX 桥接边界及专属 QA 恢复状态；同包工作区对照仍未执行。
+
+[2026-12-02 多 Intent 与工作区隔离回归](intent-isolation-20261202.md)记录独立请求、明确取消时点及存活稿件／额度不变的源码层验证。
+
+[2026-12-02 Mac BOM 与混合 Unicode 文件链](mac-system-unicode-20261202.md)区分真实 Swift String 直接调用与系统文件链的前导字符保留结果。
+
+[2026-12-02 Mac 系统停止与随后重跑](mac-system-stop-20261202.md)记录系统停止、同稿下游错误及短稿恢复的独立证据与限制。
+
 Captured 2026-09-28 from the #26 candidate based on `develop`
 `e9caf37593c7ec24ebb02e9d7134ff9b0bffc14e`. The Mac test used Xcode
 27.0 on macOS 27.0, an isolated `org.gewill.OpenCCman.ShortcutsQA` build,

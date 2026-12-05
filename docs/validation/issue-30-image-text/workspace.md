@@ -45,3 +45,33 @@ sips -s format jpeg -s formatOptions 85 docs/release/store-assets-2.0-20260926/i
 3. 点工作区 Convert，以独立 OpenCC 1.4.2 的 `s2t` 转换同一份校对后的原文。读回的完整结果与对照均为 304 个 UTF-8 字节，SHA-256 为 `bff725e675bb7c20daf223283c2acb8bfeccb05ce5ef4814299fd180d230b33c`。「分辦率」保留在输出中，能追溯到转换前的识别文本。
 
 本机证据位于 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/30-ipad-jpeg-20261201/`，包括选择器画面和校对前后、工作区原文及结果的完整读数。此样例覆盖模拟器上的 JPEG 文件入口。实体 iPad 的识别质量和资源占用、最低系统与分发签名包仍待验收。
+
+### 更换图片失败后保留校对稿（macOS，2026-12-02）
+
+macOS 27.2.1（26B131），Xcode 27.2（27B52），英文 Mac 工作区。旧隔离包为 `org.gewill.OpenCCman.TallOCRValidation`。修复包为 `org.gewill.OpenCCman.ReviewRetryQA`，Debug 构建，源码基线 `2073f42` 加本次校对页改动。
+
+1. 在校对框输入 `校对稿 QA30 👩🏽‍💻 é`，末尾是小写 e 和 U+0301。用系统文件选择器打开扩展名为 PNG、内容为 32 字节纯文本的文件。旧包显示读取错误，校对框变空，“Use as Source”禁用。修复包显示相同错误，校对稿完整，按钮可用。
+2. 在修复包的同一校对页继续选择一张 300 × 200 的纯白 PNG。识别后显示“No text found”。点击“Use as Source”，工作区原文与输入的字符串按代码单元比较相同，结果框仍为空。
+3. 再次打开校对页并输入同一份稿件，选择项目公开的简体工作区截图。新识别文本包含「鼠标里面的硅二极管坏了，导致光标分辨率降低。」，旧校对稿已被替换；此时点击 Cancel，工作区仍保留第 2 步的手稿。
+
+本机样本和构建日志位于 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/30-review-retry-20261202/`。另行运行 `bash scripts/check-image-text.sh` 验证识别器，按 CI 参数构建 macOS 双架构和 arm64 iOS Simulator（含分享扩展），均通过。本轮换图失败后的页面交互仅在 Mac 隔离包实测。
+
+### iPhone 换图时保留手动输入的拼写（2026-12-02）
+
+在同一台 iPhone 16 模拟器（iOS 18.6，393 × 852 点）、英文系统键盘上，先运行 #412 的隔离 Debug 2.4（30），再覆盖安装以 `533ed19` 为基线、仅在 iOS 校对框关闭自动纠错的构建。两次使用 Xcode 27.2（27B52）和同一隔离标识 `org.gewill.OpenCCman.ReviewRetryQA`。从系统文件选择器选取上节相同的损坏 PNG 和空白 PNG。
+
+1. 在新的图片校对框用屏幕键盘输入 `A`，选取损坏图。两个构建均显示读取失败，原有的 `A` 可继续编辑。
+2. 在 `A` 后点小写 b，确认校对框为 `Ab`。保持键盘显示，直接点 Choose Image，再选择空白图，等候“No text found”后点 Use as Source。下表为各步骤的控件读数。对照包在文件选择器出现时、第二张图开始识别前，就已经改写了手稿。
+
+| 构建 | 输入后 | 打开选择器时 | 空白图报错后 | 工作区收到的原文 |
+| --- | --- | --- | --- | --- |
+| #412 对照包 | Ab | An | An | An |
+| 关闭校对框自动纠错后 | Ab | Ab | Ab | Ab |
+
+3. 在修复包中重新打开校对页，先选损坏图，再选项目公开的简体工作区截图。错误提示消失，新识别文本包含「鼠标里面的硅二极管坏了，导致光标分辦率降低。」。点 Cancel 后，工作区原文仍为 `Ab`，结果框为空。
+
+本机原始控件读数、画面、两次安装的二进制哈希与构建日志位于 `~/Library/Application Support/Codex/ui-evidence/OpenCCman/30-iphone-retry-20261202/`。已移除三个测试样本并关闭模拟器。本次覆盖英文系统键盘的上述拼写；中文输入法组字、第三方键盘、iPad 实际交互、实体设备和分发签名包仍未在本轮验证。
+
+[识别执行后取消与重开的分层证据](active-cancel.md)补充服务活动栈、取消结果、原生忙碌界面取消及其精确时序边界。
+
+[2026-12-02 HEIC 主图一致性修复](heic-primary-20261202.md)保留上文旧实现记录，补充平台 API、旧代码失败对照及修复后的 iPhone 选择器／校对／取消保稿实测。

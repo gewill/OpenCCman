@@ -52,11 +52,17 @@ and that the system gives no guarantee of when or whether it purges temporary
 files ([file-system guidance](https://developer.apple.com/documentation/foundation/using-the-file-system-effectively)).
 Persistent access to user-selected files after restart requires a
 [security-scoped bookmark](https://developer.apple.com/documentation/security/accessing-files-from-the-macos-app-sandbox).
-The app currently has no bookmark entitlement or staging journal. Scanning
+The application at `93bb152` had no bookmark entitlement or staging journal. Scanning
 arbitrary `TemporaryItems` directories on launch would not safely identify
 this app's files or provide persistent access across volumes; that is not
 implemented by this probe.
 
+[2026-12-01 Mac 单文件和批量转换的恢复记录与路径提醒实测](recovery-notice-20261201.md)。
+
 [2026-12-01 源卷和目标卷分别卸载的实测](volume-detach-20261201.md)。
 
 [2026-12-01 iCloud 占位文件读取、取消与真实小说容量对照](icloud-placeholder-20261201.md)。
+
+[2026-12-01 在 Sequoia 副本中模拟提交前虚拟断电](vm-power-loss-20261201.md)。
+
+[2026-12-02 签名沙盒 App 的 iCloud 占位稿导入与本机导出](icloud-signed-import-20261202.md)。

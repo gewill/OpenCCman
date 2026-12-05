@@ -1,5 +1,6 @@
 #if os(macOS)
 import Foundation
+import CryptoKit
 import OpenCC
 import UniformTypeIdentifiers
 
@@ -74,6 +75,7 @@ private func checkVolumeExport(in volume: URL, staging: URL) async throws {
 }
 
 func checkStreamingFiles() async throws {
+  try await checkRecoveryAfterCleanupFailure()
   let directory = FileManager.default.temporaryDirectory.appendingPathComponent("OpenCCman-stream-files-\(UUID().uuidString)")
   try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
   defer { try? FileManager.default.removeItem(at: directory) }
@@ -469,4 +471,179 @@ private final class FileWorkerGate: @unchecked Sendable {
     }
   }
 }
+
+// Exercise actual service ownership of receipts, not just Receipt.finish(). The
+// service serializes its workers; a live new receipt must coexist with an old
+// unlocked failure receipt without making that failure disappear (#217).
+private func checkRecoveryAfterCleanupFailure() async throws {
+  let fm = FileManager.default
+  let root = fm.temporaryDirectory.appendingPathComponent("OpenCCman-recovery-\(UUID().uuidString)")
+  try fm.createDirectory(at: root, withIntermediateDirectories: true)
+  defer { try? fm.removeItem(at: root) }
+  let recovery = root.appendingPathComponent("receipts")
+  let source = root.appendingPathComponent("source.txt")
+  let input = Data(String(repeating: "头发和干杯。\n", count: 60_000).utf8)
+  // Independent known-text oracle, including every separator.
+  let expected = Data(String(repeating: "頭髮和乾杯。\n", count: 60_000).utf8)
+  let sentinel = Data("existing destination must survive\n".utf8)
+  try input.write(to: source)
+  let failedTarget = root.appendingPathComponent("failed.txt")
+  try sentinel.write(to: failedTarget)
+  let failedStage = RecoveryStageObservation()
+  defer { failedStage.removeDirectoryIfCreated() }
+  do {
+    _ = try await StreamingTextFileService.convert(
+      source: OpenedTextFile(url: source), destination: failedTarget, configuration: .s2t,
+      recoveryDirectory: recovery,
+      hooks: .init(temporaryDirectoryCreated: { failedStage.setDirectory($0) }, beforeWrite: {
+        let bytes = try failedStage.readBody()
+        // beforeWrite is before the *next* write. Observing a nonempty file
+        // establishes that a preceding production write really completed.
+        guard !bytes.isEmpty else { return }
+        try requireRecovery(bytes.count < expected.count && bytes == expected.prefix(bytes.count))
+        let receiptCount = try FileManager.default.contentsOfDirectory(atPath: recovery.path).count
+        try requireRecovery(receiptCount == 1)
+        let pending = try FileConversionRecovery.pending(in: recovery)
+        try requireRecovery(pending.isEmpty, "A live service receipt remains locked")
+        failedStage.recordWrittenBody(bytes)
+        throw RecoveryInjectedFault.conversion
+      }, beforeCleanup: {
+        let body = try failedStage.readBody()
+        try requireRecovery(body == failedStage.writtenBody && !body.isEmpty)
+        throw RecoveryInjectedFault.cleanup
+      }))
+    preconditionFailure("The injected write and cleanup failures must propagate")
+  } catch let error as StreamingTextFileService.CleanupError {
+    try requireRecovery(error.primaryError as? RecoveryInjectedFault == .conversion)
+    try requireRecovery(error.cleanupError as? RecoveryInjectedFault == .cleanup)
+    try requireRecovery(error.temporaryDirectory == failedStage.directory)
+  }
+  try requireFileBytes(source, input)
+  try requireFileBytes(failedTarget, sentinel)
+  let residual = try failedStage.readBody()
+  try requireRecovery(!residual.isEmpty && residual == failedStage.writtenBody)
+  let retained = try FileConversionRecovery.pending(in: recovery)
+  let residualURL = try failedStage.bodyURL
+  try requireRecovery(retained.count == 1, "Expected one released failure receipt, got \(retained.count)")
+  // Enumeration can canonicalize /var to /private/var on macOS. Check both
+  // the exact originally recorded path and the resolved file it identifies.
+  let recordedBodyPath = failedStage.directory.appendingPathComponent(residualURL.lastPathComponent).path
+  try requireRecovery(retained[0].temporaryPath == recordedBodyPath)
+  try requireRecovery(URL(fileURLWithPath: retained[0].temporaryPath).resolvingSymlinksInPath()
+                        == residualURL.resolvingSymlinksInPath())
+
+  @Sendable func requireRetainedRecord() throws {
+    let pending = try FileConversionRecovery.pending(in: recovery)
+    try requireRecovery(pending == retained, "Another job must never consume the failed job's receipt")
+  }
+  let successfulTarget = root.appendingPathComponent("successful.txt")
+  try sentinel.write(to: successfulTarget)
+  let successfulStage = RecoveryStageObservation()
+  defer { successfulStage.removeDirectoryIfCreated() }
+  _ = try await StreamingTextFileService.convert(
+    source: OpenedTextFile(url: source), destination: successfulTarget, configuration: .s2t,
+    recoveryDirectory: recovery,
+    hooks: .init(temporaryDirectoryCreated: { successfulStage.setDirectory($0) }, beforeCommit: {
+      try requireRetainedRecord()
+      let receiptCount = try FileManager.default.contentsOfDirectory(atPath: recovery.path).count
+      try requireRecovery(receiptCount == 2)
+      let body = try successfulStage.readBody()
+      try requireRecovery(body == expected)
+    }))
+  try requireFileBytes(successfulTarget, expected)
+  try requireRecovery(!fm.fileExists(atPath: successfulStage.directory.path))
+  try requireRetainedRecord()
+  try requireFileBytes(residualURL, residual)
+
+  let cancelledTarget = root.appendingPathComponent("cancelled.txt")
+  try sentinel.write(to: cancelledTarget)
+  let cancelGate = FileWorkerGate()
+  let cancelledStage = RecoveryStageObservation()
+  defer { cancelledStage.removeDirectoryIfCreated() }
+  let cancelledTask = Task {
+    try await StreamingTextFileService.convert(
+      source: OpenedTextFile(url: source), destination: cancelledTarget, configuration: .s2t,
+      recoveryDirectory: recovery,
+      hooks: .init(temporaryDirectoryCreated: { cancelledStage.setDirectory($0) }, beforeRead: {
+        let bytes = try cancelledStage.readBody(allowMissing: true)
+        guard !bytes.isEmpty else { return }
+        try requireRecovery(bytes == expected.prefix(bytes.count))
+        try requireRetainedRecord()
+        let receiptCount = try FileManager.default.contentsOfDirectory(atPath: recovery.path).count
+        try requireRecovery(receiptCount == 2)
+        cancelledStage.recordWrittenBody(bytes)
+        cancelGate.block()
+      }))
+  }
+  await cancelGate.waitUntilBlocked()
+  cancelledTask.cancel()
+  cancelGate.release()
+  do {
+    _ = try await cancelledTask.value
+    preconditionFailure("Cancellation after a real write must not commit")
+  } catch is CancellationError {}
+  try requireRecovery(!cancelledStage.writtenBody.isEmpty)
+  try requireRecovery(!fm.fileExists(atPath: cancelledStage.directory.path))
+  try requireFileBytes(source, input)
+  try requireFileBytes(failedTarget, sentinel)
+  try requireFileBytes(cancelledTarget, sentinel)
+  try requireFileBytes(successfulTarget, expected)
+  try requireFileBytes(residualURL, residual)
+  try requireRetainedRecord()
+  let receiptBytes = try Data(contentsOf: retained[0].id)
+  try requireRecovery(receiptBytes == Data(recordedBodyPath.utf8), "The receipt stores only its staging path")
+  try retained[0].acknowledge()
+  let acknowledged = try FileConversionRecovery.pending(in: recovery)
+  try requireRecovery(acknowledged.isEmpty)
+  try requireFileBytes(residualURL, residual)
+  try requireFileBytes(source, input)
+  try requireFileBytes(failedTarget, sentinel)
+  try requireFileBytes(cancelledTarget, sentinel)
+  try requireFileBytes(successfulTarget, expected)
+  func digest(_ bytes: Data) -> String { SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined() }
+  print("PASS: recovery after written-body conversion/cleanup faults; live receipt exclusion, independent success/cancel, path-only acknowledgement and byte-exact preservation")
+  print("Recovery fixture SHA256: source=\(digest(input)) sentinel=\(digest(sentinel)) residual[\(residual.count)]=\(digest(residual)) full=\(digest(expected))")
+}
+
+private func requireRecovery(_ condition: Bool, _ message: String = "Recovery state mismatch", line: Int = #line) throws {
+  guard condition else {
+    throw NSError(domain: "OpenCCman.RecoveryRegression", code: line,
+                  userInfo: [NSLocalizedDescriptionKey: "Line \(line): \(message)"])
+  }
+}
+
+private enum RecoveryInjectedFault: Error { case conversion, cleanup }
+
+/// Worker writes and async caller reads are separated by awaiting convert().
+/// Lock metadata explicitly because the hook closures are Sendable.
+private final class RecoveryStageObservation: @unchecked Sendable {
+  private let lock = NSLock()
+  private var storedDirectory: URL?
+  private var storedBody = Data()
+  func setDirectory(_ url: URL) { lock.lock(); storedDirectory = url; lock.unlock() }
+  var directory: URL {
+    lock.lock(); defer { lock.unlock() }
+    return storedDirectory!
+  }
+  var bodyURL: URL {
+    get throws {
+      let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+      try requireRecovery(files.count == 1)
+      return files[0]
+    }
+  }
+  func readBody(allowMissing: Bool = false) throws -> Data {
+    let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+    if allowMissing && files.isEmpty { return Data() }
+    try requireRecovery(files.count == 1)
+    return try Data(contentsOf: files[0])
+  }
+  func recordWrittenBody(_ bytes: Data) { lock.lock(); storedBody = bytes; lock.unlock() }
+  var writtenBody: Data { lock.lock(); defer { lock.unlock() }; return storedBody }
+  func removeDirectoryIfCreated() {
+    lock.lock(); let directory = storedDirectory; lock.unlock()
+    if let directory { try? FileManager.default.removeItem(at: directory) }
+  }
+}
+
 #endif

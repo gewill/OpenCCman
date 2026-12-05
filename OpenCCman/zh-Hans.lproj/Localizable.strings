@@ -216,7 +216,7 @@
 "whats_new_reliability_title" = "转换过程，由你掌控";
 "whats_new_reliability_detail" = "取消转换即可阻止结果回写。导入失败时保留原稿，未完成的转换不占每日额度。";
 "whats_new_source_target_title" = "按原文与目标选择转换";
-"whats_new_source_target_detail" = "和 OpenCC 网页版一样，先选原文，再选要转换为的标准，可以一键对换。新增 OpenCC 繁体、台湾正体与香港繁体之间的互转。";
+"whats_new_source_target_detail" = "像 OpenCC 网页版一样选择原文与目标标准，也可一键对换。日文选项仅转换汉字新旧字形，保留原文语言。";
 "whats_new_taiwan_phrases_title" = "台湾词组设置更新";
 "whats_new_taiwan_phrases_detail" = "如果你之前选择了「OpenCC 繁体＋台湾模式」，现在会改为台湾正体加台湾词组（s2twp），个别异体字与以前不同。";
 
@@ -445,7 +445,7 @@
 "file_recovery_explanation" = "转换中断时，以下位置可能留有正文。可在访达中使用“前往文件夹”检查；若外接卷已断开，请先重新连接。挂载位置有变时，请使用新位置。关闭此提醒只会清除保存的路径。";
 "file_recovery_acknowledge" = "关闭此提醒";
 "ocr_title" = "图片取字";
-"ocr_review_hint" = "核对识别文字后，可用它替换当前原文。";
+"ocr_review_hint" = "请先核对文字，再替换原文。如果长截图识别有错漏，可裁出需要的段落，再选择裁好的图片。";
 "ocr_choose_image" = "选择图片";
 "ocr_recognizing" = "正在识别文字…";
 "ocr_review_text" = "识别文字";
@@ -466,3 +466,21 @@
 "history_retry" = "重试";
 "history_oversize" = "转换完成。这条记录超过历史容量上限 10 MiB，已跳过保存。";
 "history_unavailable" = "暂时无法读写转换记录，请在转换历史中重试。";
+
+"whats_new_configuration_preview_title" = "先比较，再转换";
+
+"whats_new_configuration_preview_detail" = "对整篇原文或选中片段预览所有配置，最多 16 KiB UTF-8 文本。预览和选用配置免费，不扣每日次数。另点「转换」才更新结果。";
+
+"whats_new_image_text_title" = "从图片取出文字";
+
+"whats_new_image_text_detail" = "选择 PNG、JPEG 或 HEIC，在设备上识别文字。先校对和修改，再用作原文。工作区转换沿用每日次数规则。";
+
+"whats_new_history_title" = "按需保存转换历史";
+
+"whats_new_history_detail" = "历史默认关闭。在「转换历史」中启用后，只在本机保存成功的工作区转换。最多 20 条、合计 10 MiB、保留 7 天。可恢复、删除单条或清空。";
+
+"help_workspace_title" = "在工作区处理文字";
+"help_workspace_content" = "在转换设置中选择原文与目标标准。日文选项仅转换汉字字形，保留原文语言。\n\n「对比转换配置」可比较整篇原文或选中片段，最多 16 KiB UTF-8 文本。预览和选用配置免费，每日次数耗尽后仍可使用。选用只修改设置。另点「转换」才按原有次数规则更新工作区结果。\n\n「图片取字」在设备上识别 PNG、JPEG 和 HEIC。先校对和修改识别结果，再用作原文。长截图出现错漏时，可裁出所需段落。识别不要求 Pro。工作区转换沿用原有次数规则。\n\n「转换历史」默认关闭。启用后只在本机保存成功的工作区转换。最多 20 条、合计 10 MiB、保留 7 天。到期记录在 App 运行时清理。关闭后停止新增，已有记录仍可恢复或删除。「清空历史」会全部移除。文件直转、快捷指令和分享表单动作本身不会新增记录。";
+
+"pro_lifetime_des" = "一次购买，终身使用。";
+"Email: %@" = "电子邮件：%@";
