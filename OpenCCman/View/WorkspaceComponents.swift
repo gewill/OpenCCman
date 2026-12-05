@@ -2,8 +2,25 @@ import Neumorphic
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// "Simplified Chinese → Taiwan Standard · Taiwan Idiom", for task summaries.
+struct ConversionSummary: View {
+  let configuration: ConversionConfiguration
+
+  var body: some View {
+    let direction = Text(configuration.source.title.localizedStringKey) + Text(" → ")
+      + Text(configuration.target.title.localizedStringKey)
+    if let phrases = configuration.phraseTitle {
+      direction + Text(" · ") + Text(phrases.localizedStringKey)
+    } else {
+      direction
+    }
+  }
+}
+
 struct ConversionInspector: View {
   @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.locale) private var locale
+  @AppStorage(UserDefaultsKeys.showsConversionConfigurationName.rawValue) private var showsConfigurationName = false
   var showsPresetList = false
   @EnvironmentObject private var viewModel: HomeViewModel
 
@@ -57,24 +74,117 @@ struct ConversionInspector: View {
           .accessibilityValue(Text((viewModel.selectedPreset?.title ?? "preset_custom").localizedStringKey))
         }
       }
-      SegmentView(title: "Target Language", options: HomeViewModel.Language.allCases, selected: $viewModel.targetOptions)
-      if viewModel.targetOptions == .traditional {
-        SegmentView(title: "Variant", options: HomeViewModel.Variant.allCases, selected: $viewModel.variantOptions)
-        // The idiom choice follows the standard: Hong Kong phrases under Hong Kong.
-        SegmentView(title: "Region Idiom", options: HomeViewModel.Region.allCases, selected: $viewModel.regionOptions,
-                    label: { $0.title(for: viewModel.variantOptions) })
-      } else {
-        // Simplified output reads traditional text written to a regional standard.
-        SegmentView(title: "source_variant", options: HomeViewModel.Variant.allCases,
-                    selected: $viewModel.simplifiedSourceOptions)
-        SegmentView(title: "Region Idiom", options: HomeViewModel.Region.allCases,
-                    selected: $viewModel.simplifiedRegionOptions,
-                    label: { $0.title(for: viewModel.simplifiedSourceOptions) })
-          .disabled(!viewModel.configuration.offersSimplifiedRegion)
+      // Source × target like the official web converter (#305). A new source keeps a
+      // target it can convert to; targets without an OpenCC configuration are dimmed.
+      SegmentView(title: "conversion_source", options: HomeViewModel.Standard.allCases,
+                  selected: Binding(get: { viewModel.conversion.source },
+                                    set: { viewModel.conversion.select(source: $0) }))
+      Button(action: viewModel.swapConversion) {
+        Label("conversion_swap", systemImage: "arrow.up.arrow.down")
+      }
+      .appNeumorphicButtonStyle(Capsule())
+      .accessibilityLabel(Text("conversion_swap_accessibility"))
+      .accessibilityIdentifier("conversion-swap")
+      SegmentView(title: "conversion_target", options: HomeViewModel.Standard.allCases,
+                  selected: $viewModel.conversion.target,
+                  isEnabled: { ConversionConfiguration.accepts(source: viewModel.conversion.source, target: $0) })
+      // Regional phrases exist only between Simplified Chinese and Taiwan or Hong Kong.
+      SegmentView(title: "Region Idiom", options: HomeViewModel.Region.allCases,
+                  selected: $viewModel.conversion.phrases,
+                  label: { $0.title(for: viewModel.conversion.phraseRegion ?? .taiwan) })
+        .disabled(!viewModel.conversion.offersPhrases)
+      if viewModel.conversion.source == .kyujitai || viewModel.conversion.source == .shinjitai {
+        Text("conversion_kanji_explanation")
+          .appFont(.subheadline)
+          .foregroundColor(.secondary)
+      }
+      if showsConfigurationName {
+        Text(String(format: "conversion_configuration_name".localized(in: locale), viewModel.conversion.official.rawValue))
+          .appFont(.subheadline)
+          .foregroundColor(.secondary)
+          .textSelection(.enabled)
+          .accessibilityIdentifier("conversion-configuration-name")
       }
     }
     .neumorphicCard(RoundedRectangle(cornerRadius: Constant.cornerRadius), padding: Constant.padding)
     .launchSettle(order: 0)
+  }
+}
+
+/// Each presentation owns its input and its conversion task. Dismissing it
+/// cancels its task; choosing a row only changes the workspace configuration.
+private struct ConfigurationPreviewRequest: Identifiable {
+  let id = UUID()
+  let draft: String
+  let selection: NSRange?
+  let revision: Int
+}
+
+private struct ConfigurationPreviewSheet: View {
+  @Environment(\.dismiss) private var dismiss
+  @EnvironmentObject private var viewModel: HomeViewModel
+  let request: ConfigurationPreviewRequest
+  @State private var rows: [ChineseConversionService.PreviewResult] = []
+  @State private var failure: LocalizedStringKey?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: Constant.padding) {
+      HStack {
+        Text("configuration_preview_title").appFont(.headline)
+        Spacer()
+        Button("Done") { dismiss() }
+          .appNeumorphicButtonStyle(Capsule())
+      }
+      if let failure {
+        Text(failure).appFont(.body)
+      } else if rows.isEmpty {
+        ProgressView().accessibilityLabel(Text("configuration_preview_title"))
+      } else {
+        ScrollView {
+          LazyVStack(alignment: .leading, spacing: Constant.padding) {
+            ForEach(rows) { row in
+              if let choice = ConversionConfiguration(official: row.configuration) {
+                VStack(alignment: .leading, spacing: 8) {
+                  ConversionSummary(configuration: choice).appFont(.headline)
+                  Text(verbatim: row.text).appFont(.body).textSelection(.enabled)
+                  Button("configuration_preview_use") {
+                    guard viewModel.sourceRevision == request.revision else { dismiss(); return }
+                    viewModel.conversion.applyPreview(choice)
+                    dismiss()
+                  }
+                  .appNeumorphicButtonStyle(Capsule())
+                  .accessibilityValue(Text(verbatim: row.configuration.rawValue))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Divider()
+              }
+            }
+          }
+        }
+      }
+      Spacer(minLength: 0)
+    }
+    .padding()
+    .background(Color.Neumorphic.main)
+    #if os(macOS)
+      .frame(minWidth: 320, idealWidth: 480, minHeight: 320, idealHeight: 560)
+    #endif
+    .task {
+      do {
+        let results = try await ChineseConversionService.shared.preview(request.draft, selection: request.selection)
+        try Task.checkCancellation()
+        rows = results
+      } catch is CancellationError {
+        return
+      } catch {
+        guard !Task.isCancelled else { return }
+        if case ChineseConversionService.PreviewError.inputTooLarge = error {
+          failure = "configuration_preview_too_large"
+        } else {
+          failure = "configuration_preview_failed"
+        }
+      }
+    }
   }
 }
 
@@ -84,6 +194,9 @@ struct SourcePane: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var isDropTargeted = false
   @State private var showingClearConfirmation = false
+  @State private var showingImageReview = false
+  @StateObject private var sourceSelection = WorkspaceSourceSelection()
+  @State private var previewRequest: ConfigurationPreviewRequest?
   @FocusState private var sourceEditorFocused: Bool
   var editorHeight: CGFloat = 200
   var paneHeight: CGFloat?
@@ -150,6 +263,15 @@ struct SourcePane: View {
           }
           .appNeumorphicButtonStyle(RoundedRectangle(cornerRadius: 12))
           .disabled(viewModel.isImporting)
+          Button {
+            showingImageReview = true
+          } label: {
+            Image(systemName: "text.viewfinder")
+          }
+          .appNeumorphicButtonStyle(Circle(), kind: .icon)
+          .accessibilityLabel(Text("ocr_title"))
+          .help("ocr_title")
+          .disabled(viewModel.isImporting || viewModel.isLoading)
           Spacer()
           if viewModel.isImporting {
             LoadingView(width: 24, label: "Import TXT")
@@ -159,6 +281,14 @@ struct SourcePane: View {
             .appNeumorphicButtonStyle(RoundedRectangle(cornerRadius: 12))
           }
         }
+        Button {
+          previewRequest = ConfigurationPreviewRequest(draft: viewModel.inputText, selection: sourceSelection.range,
+                                                       revision: viewModel.sourceRevision)
+        } label: {
+          Label("configuration_preview_title", systemImage: "list.bullet.rectangle")
+        }
+        .appNeumorphicButtonStyle(RoundedRectangle(cornerRadius: 12))
+        .disabled(viewModel.inputText.isEmpty || viewModel.isImporting)
         if let filename = viewModel.sourceFilename {
           Text(filename).appFont(.caption).lineLimit(1).truncationMode(.middle)
         }
@@ -213,6 +343,16 @@ struct SourcePane: View {
     }
     .neumorphicCard(RoundedRectangle(cornerRadius: Constant.cornerRadius), padding: Constant.padding)
     .launchSettle(order: 1)
+    .sheet(isPresented: $showingImageReview) {
+      ImageTextReview { viewModel.replaceSource($0) }
+    }
+    .sheet(item: $previewRequest) { request in
+      ConfigurationPreviewSheet(request: request).environmentObject(viewModel)
+    }
+    .onChange(of: viewModel.sourceRevision) { _ in
+      showingImageReview = false
+      previewRequest = nil
+    }
     .alert("source_clear_title", isPresented: $showingClearConfirmation) {
       Button("Cancel", role: .cancel) {}
         .keyboardShortcut(.cancelAction)
@@ -227,10 +367,10 @@ struct SourcePane: View {
 
   @ViewBuilder private var sourceEditor: some View {
     #if os(macOS)
-      WorkspaceTextEditor(text: $viewModel.inputText, label: "Source", diff: viewModel.diffDecoration(source: true),
+      WorkspaceTextEditor(text: viewModel.sourceEditorText, label: "Source", sourceSelection: sourceSelection, diff: viewModel.diffDecoration(source: true),
                           readingState: viewModel.sourceReadingState)
     #else
-      WorkspaceTextEditor(text: $viewModel.inputText, label: "Source", diff: viewModel.diffDecoration(source: true))
+      WorkspaceTextEditor(text: $viewModel.inputText, label: "Source", sourceSelection: sourceSelection, diff: viewModel.diffDecoration(source: true))
     #endif
   }
 }
@@ -303,7 +443,7 @@ struct ResultPane: View {
 
   @ViewBuilder private var resultEditor: some View {
     #if os(macOS)
-      WorkspaceTextEditor(text: .constant(viewModel.resultText), isEditable: false,
+      WorkspaceTextEditor(text: viewModel.resultEditorText, isEditable: false,
                           label: "Result", diff: viewModel.diffDecoration(source: false), readingState: viewModel.resultReadingState)
     #else
       WorkspaceTextEditor(text: .constant(viewModel.resultText), isEditable: false, label: "Result", diff: viewModel.diffDecoration(source: false))

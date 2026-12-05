@@ -42,6 +42,7 @@ with tempfile.TemporaryDirectory(prefix="openccman-core-") as directory:
         root / "OpenCCman/Services/ChineseConversionService.swift",
         root / "OpenCCman/Services/TextFileService.swift",
         root / "OpenCCman/Services/StreamingTextFileService.swift",
+        root / "OpenCCman/Services/FileConversionRecovery.swift",
         root / "OpenCCman/Services/StreamingConversionPump.swift",
         root / "OpenCCman/Services/FileConversionPolicy.swift",
         root / "OpenCCman/Services/MobileLargeFileService.swift",
@@ -55,7 +56,9 @@ with tempfile.TemporaryDirectory(prefix="openccman-core-") as directory:
         root / "OpenCCman/Model/ConvertedTextDocument.swift",
         root / "OpenCCman/Model/TestNumbersPerDayManager.swift",
         root / "OpenCCman/Model/WorkspaceEditorReadingState.swift",
+        root / "OpenCCman/Model/WorkspaceEditorText.swift",
         root / "OpenCCman/Scene/HomeViewModel.swift",
+        root / "OpenCCman/Model/ConversionHistory.swift",
         root / "OpenCCmanTextAction/TextActionModel.swift",
         root / "Tests/Regression/CoreSupport.swift",
         root / ("Tests/Benchmarks/ConversionBenchmark.swift" if args.benchmark else
@@ -67,6 +70,7 @@ with tempfile.TemporaryDirectory(prefix="openccman-core-") as directory:
     if not args.benchmark and not args.model_lifetime and not args.batch_benchmark:
         shutil.copy2(root / "OpenCCman/Services/ConvertTextIntent.swift", sources / "ConvertTextIntent.swift")
         shutil.copy2(root / "Tests/Regression/ShortcutsChecks.swift", sources / "ShortcutsChecks.swift")
+        shutil.copy2(root / "Tests/Regression/ConversionHistoryChecks.swift", sources / "ConversionHistoryChecks.swift")
         shutil.copy2(root / "Tests/Regression/FileChecks.swift", sources / "FileChecks.swift")
         shutil.copy2(root / "Tests/Regression/ProviderChecks.swift", sources / "ProviderChecks.swift")
         shutil.copy2(root / "Tests/Regression/WindowNotificationChecks.swift", sources / "WindowNotificationChecks.swift")

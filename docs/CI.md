@@ -8,12 +8,16 @@ GitHub Actions 负责回归与依赖候选验证，Xcode Cloud 负责正式签�
 
 | 工作流 / 检查 | 触发条件 | 执行环境与范围 |
 | --- | --- | --- |
-| `App Regression` | 目标为 `main`、`develop`、`codex/**`、`release/**`、`hotfix/**` 的 PR；main/develop/release/hotfix 推送；手动运行 | `macos-15`，20 分钟；工程和 Swift 语法、真实转换/文件/预设、窗口布局、原生控件完整尺寸、编辑器滚动/Introspect、Pro、StoreKit、额度、What’s New、开屏转场、本地化、隔离剪贴板回归及双架构 macOS Debug 验证构建（在 macOS 15 上不含 App 图标，见下文） |
+| `App Regression` | 目标为 `main`、`develop`、`codex/**`、`release/**`、`hotfix/**` 的 PR；main/develop/release/hotfix 推送；手动运行 | `macos-15`，20 分钟；工程和 Swift 语法、真实转换/文件/预设（文件导出另在 300 MB 的 exFAT、FAT32 映像上检查新建、覆盖与批量提交）、窗口布局、原生控件完整尺寸、编辑器滚动/Introspect、Pro、额度、What’s New、开屏转场、本地化、隔离剪贴板回归、双架构 macOS Debug 验证构建，以及 arm64 iOS Simulator Debug 构建（含分享扩展 `OpenCCmanTextAction`，iOS 专用源码只在这一步编译；两次构建在 macOS 15 上都不含 App 图标，见下文） |
 | `App icon` | 与 `App Regression` 相同的 PR 与推送 | `macos-26`，10 分钟；`scripts/check-app-icon.sh` 用 actool 为 macOS 12+ 与 iOS 15+ 编译 `AppIcon.icon`，检查浅色、深色、着色分层图标与旧系统回退图；目前不是必需检查 |
 | `Upstream Coordinator Tests` | main/develop/release/hotfix 中修改协调器源码、配置、测试或其 workflow 的 PR/推送；周检；手动运行 | `ubuntu-24.04`，5 分钟；临时 Git 仓库与假 GitHub API 测试，并验证公开 Checks API 的读权限 |
 | 上游检测 → 准备 → 发布 | **仅 `main`** 的周一 09:17（UTC+8）或手动运行 | 检测/发布用 Ubuntu；有候选才用 `macos-15` 验证；写令牌仅位于独立发布 job |
 
-所有 Runner 继续使用 GitHub 托管环境。产品部署下限和依赖 revision 由应用工程管理。当前常规回归已包含完整 macOS 验证构建，并非最初迁移时的纯脚本检查；没有建立模拟器矩阵。
+所有 Runner 继续使用 GitHub 托管环境。产品部署下限和依赖 revision 由应用工程管理。当前常规回归已包含完整 macOS 验证构建与 iOS Simulator 编译（含分享扩展，#353），并非最初迁移时的纯脚本检查；iOS 只编译、不安装或运行，没有建立模拟器矩阵。
+
+StoreKit 的同一组 7 项本地交易测试独立运行在 `macos-26` arm64 runner，固定 Xcode 26.3（17C529）；其余 `App Regression` 仍用原 macOS 15／手动 macOS 26 与 Xcode 26.3。普通 PR、push 和普通手动运行均执行两者，专项手动运行沿用原排除条件。`App Regression` 等待 StoreKit 后继续执行其余检查，即使 StoreKit 失败也不提前放弃核心回归；末步要求 StoreKit 结果严格为 `success`，失败、取消或意外跳过均不能让普通必需门槛通过。StoreKit 的失败／取消证据由其自身 job 上传。测试和 `.verified` 权益断言不变，未绕过证书校验。
+
+环境调整针对 macOS 15／Xcode 26.3 的两次本地 StoreKit 证书过期（`-67818`）失败。[相同旧源码的手动 A/B](https://github.com/gewill/OpenCCman/actions/runs/46861512119)在 macOS 26／Xcode 26.3 上原七项交易测试及整轮回归成功，因此不是所有 Xcode 26.3 都不可用。[初版 xcode-27／27.2 试验](https://github.com/gewill/OpenCCman/actions/runs/46862196694)完成构建和目录测试后停在购买调用，十分钟超时且成功上传证据；没有延长超时或放宽断言。最终采用已有对照支持的宿主组合，仍须由修复提交自己的托管七项和必需检查确认，不以手动 A/B 或本机结果代替。
 
 App 图标是 Icon Composer 文件 `OpenCCman/AppIcon.icon`（见 [App 图标](APP_ICON.md)）。Xcode 26.3 的 actool 只能在 macOS 26 及以上的主机上编译它，在 macOS 15 上渲染进程会崩溃（`AssetCatalogAgent-AssetRuntime` 关闭连接）。因此所有构建完整 App 的任务在 checkout 后检查主机版本，低于 26 时通过 `XCODE_XCCONFIG_FILE` 加载 `scripts/without-app-icon.xcconfig`，在不含图标的情况下构建：`App Regression` 的验证构建、iOS Simulator 验证构建、窗口生命周期、编辑器对比、Services 验证与性能基线。这些产物没有 App 图标，其余行为不变；图标本身由 `App icon` 任务在 macOS 26 上检查。普通 PR 仍在 macOS 15 上运行。
 
@@ -74,15 +78,46 @@ App 和 iOS 分享扩展（`OpenCCmanTextAction`，#29）的 Bundle ID 都由项
 
 ## 手动诊断与构建
 
-当前 develop 的 `workflow_dispatch` 提供：
+`App Regression` 可以手动运行（`workflow_dispatch`），命令是 `gh workflow run app-regression.yml --repo gewill/OpenCCman --ref <分支> -f <输入>=true`。`regression_system` 填系统名，例如 `-f regression_system=macos-26`。下列 job 都在 macOS 15 上运行，只有 `build_ios_validation` 的系统随 `regression_system`。
 
-- `build_ios_validation`：用配置的 Xcode 26.3 构建未签名 arm64 iOS Simulator 应用，不自动运行设备验收；此选项不会关闭普通 App Regression。
-- `diagnose_window_lifetime`：在 macOS 15 顺序运行两个最小 WindowGroup 变体。可配合 `observe_window_hosts` 记录弱窗口/初始宿主；后者单独勾选不启动诊断。
-- `diagnose_editor_anchor`：运行固定 macOS 15 编辑器锚点诊断。
+以下三项不关闭普通回归，该次手动运行仍会执行 `App Regression` job：
 
-两种 diagnose 入口取代该次手动运行的普通 regression job；普通 PR/push 始终执行 App Regression。可选 job 没运行时显示 skipped，不能当作该项验收通过。诊断包和回归构建都不能代替 Xcode Cloud 的分发签名产物。
+- `regression_system`：选择该次手动运行的 `App Regression` 与 `build_ios_validation` 用 `macos-15`（默认）还是 `macos-26`。PR 与推送始终用 macOS 15。见 [macOS 26 单次回归](validation/macos26-regression.md)。
+- `build_ios_validation`：job「Build iOS Simulator validation app」，20 分钟。
+  - 用配置的 Xcode 26.3 构建未签名的 arm64 iOS Simulator 应用，上传 artifact `ios-simulator-validation-app`，不自动运行设备验收。
+  - 普通 App Regression 已用相同参数编译 iOS 目标，只有需要可安装的模拟器包时才用这一项。
+- `build_services_validation`：job「Build Release Services validation app」，20 分钟。构建未签名的 universal Mac Release 包，上传 `services-release-validation-app`，供手动测量 Services。见 [可追溯 Release 包](performance/services/README.md#可追溯-release-包)。
 
-该清单以核对时 develop `b2e0e63` 为准；尚在 PR 中的真实 WindowGroup Release 构建等扩展，合并后再纳入当前入口说明，不把候选工作流写成已上线能力。
+以下各项会取代普通回归：勾选任意一项，该次手动运行就不再执行 `App Regression` job。
+
+- `measure_app_baseline`：job「Release application performance baseline」，35 分钟。用 5 个新进程测量 Release 应用的性能基线，上传 `app-performance-baseline`。见 [合并后应用性能基线](performance/integrated-baseline.md)。
+- `compare_workspace_editor`：job「Same-runner Release editor comparison」，45 分钟。在同一个 runner 上依次运行固定旧版 `cb73fc5` 和候选版本的 Release 文稿流程并对照，上传 `workspace-editor-comparison`。见 [同机对照入口](performance/native-editor-sizing.md#同机对照入口)。
+- `diagnose_editor_anchor`：job「Bounded macOS 15 anchor trace」，10 分钟。原版与追踪版交替运行固定次数，再做一组首轮恢复延迟 120 ms 的对照，上传 `editor-anchor-diagnostic`。见 [编辑器锚点诊断](validation/editor-anchor-diagnosis/README.md)。
+- `diagnose_window_lifetime`：job「Native WindowGroup lifetime comparison」，8 分钟。依次运行 EnvironmentObject 与 ObservedObject 两个最小 WindowGroup 变体，上传 `window-lifetime-diagnostic`。见 [模型传递与观察工具对照](performance/window-environment-lifetime/2026-09-15/README.md)。
+  - `observe_window_hosts`：在这项诊断里加上对窗口和内容视图的弱引用观察，见 [区分关窗后的窗口、宿主与模型](performance/weak-window-hosts/README.md)。单独勾选时，既不启动诊断，也不关闭普通回归。
+- 原生窗口生命周期系列：共用 job「Build native window lifecycle diagnostic app」，20 分钟，构建隔离的 universal Release 诊断包，上传 `native-window-lifecycle-app`。
+  - `build_window_lifecycle`：只构建，不在 CI 上测量。见 [原生 WindowGroup 生命周期诊断](performance/native-window-lifecycle/README.md)。
+  - `automatic_window_lifecycle`：构建后运行真实 WindowGroup 的自驱动协议。诊断包的最低系统是 macOS 13。见 [真实应用的窗口观察方式对照](performance/native-window-ax-control.md)。
+  - `cycle_window_lifecycle`：从菜单新建并关闭窗口，共三轮。见 [三轮原生窗口生命周期验收](performance/native-window-three-cycles.md)。
+  - `document_window_lifecycle`：用固定的 1 MiB 和 10 MiB 文稿，通过原生调用主动关闭窗口。见 [原生窗口文稿生命周期验收](performance/native-window-documents.md)。
+  - `active_anchor_window_lifecycle`：在文稿协议基础上，于保留窗口转换期间关闭另一个原生窗口。见 [保留窗口活动转换时关闭其他窗口](performance/retained-active-window.md)。
+  - `profile_document_stages`：沿用上一项的协议，采样导入和转换时的调用栈，结果只作观察。见 [文稿阶段调用栈诊断](performance/document-stage-profiling.md)。
+
+  同时勾选多项时只运行一种协议，优先级从高到低：
+  1. `active_anchor_window_lifecycle` 或 `profile_document_stages`
+  2. `document_window_lifecycle`
+  3. `cycle_window_lifecycle`
+  4. `automatic_window_lifecycle`
+
+  勾选了 `profile_document_stages` 时，测量不要求模型已释放；其余协议都要求。
+
+其他规则：
+
+- 手动运行不执行 `App icon`。普通 PR 和推送始终执行 `App Regression` 与 `App icon`。
+- 可选 job 没有运行时显示 skipped，不能当作该项验收已通过。
+- 诊断包和回归构建都不能代替 Xcode Cloud 的分发签名产物。
+
+本节以 develop `fbe32ca` 的工作流为准。增删手动入口时同步更新本节，不要把候选工作流写成已上线的能力。
 
 ## Xcode 27 与 RevenueCat 编译诊断
 

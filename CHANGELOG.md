@@ -13,7 +13,77 @@ are grouped with the later 1.1 source snapshot rather than assigned release date
 
 ## [Unreleased]
 
-Changes not yet assigned to a published version.
+## 2.4
+
+
+### Added
+
+- The interface now supports Taiwan and Hong Kong Traditional Chinese and
+  Japanese. The previous Traditional Chinese preference keeps the Taiwan
+  interface. In Japanese, online help and the privacy policy open in Japanese.
+
+- Choose a conversion by source and target standard, as on the OpenCC web
+  converter: Simplified Chinese, OpenCC Traditional, Taiwan Traditional and
+  Hong Kong Traditional. Swap exchanges the two and leaves the texts as they
+  are; the result notes the changed settings until the next conversion.
+  Conversions between OpenCC, Taiwan and Hong Kong Traditional are new
+  (`t2tw`, `t2hk`, `tw2t`, `hk2t`). Targets without an OpenCC configuration
+  are dimmed, and regional phrases are offered between Simplified Chinese and
+  Taiwan or Hong Kong Traditional
+  ([#305](https://github.com/gewill/OpenCCman/issues/305)).
+- Settings › Show OpenCC Configuration Names shows the configuration, such as
+  `s2twp`, under the conversion options. It is off by default.
+- Convert Japanese kanji between old forms (Kyūjitai) and modern forms
+  (Shinjitai) in the source and target settings. For example, `舊字體を學ぶ`
+  becomes `旧字体を学ぶ`. [#306](https://github.com/gewill/OpenCCman/issues/306)
+- **Compare Configurations** previews a draft or a selected passage of up to
+  16 KiB of UTF-8 text with all 16 configurations. Previewing and choosing a
+  configuration are free and use no daily conversions. Click Convert to apply
+  it to the draft under the usual allowance.
+  [#309](https://github.com/gewill/OpenCCman/issues/309)
+- **Text from Image** reads text from a PNG, JPEG or HEIC file. Review and
+  edit the recognized text before sending it to the workspace for conversion.
+  [#30](https://github.com/gewill/OpenCCman/issues/30)
+- **Conversion History** is off by default. Turn it on to save the source,
+  result and settings of successful workspace conversions on this device.
+  Restore an entry, delete it or clear the list. The app keeps up to 20
+  entries within 10 MiB total and removes expired entries after seven days
+  when it runs. [#28](https://github.com/gewill/OpenCCman/issues/28)
+
+### Changed
+
+- Saved conversion settings carry over unchanged, except OpenCC Traditional
+  with Taiwan Idiom, which becomes Taiwan Traditional with Taiwan phrases
+  (`s2twp`): the phrases are the same, and a few variant characters differ.
+  What's New explains the change.
+- On iPhone, the conversion settings card names a choice that is not a
+  preset, such as Taiwan Traditional → Simplified Chinese · Taiwan Idiom,
+  instead of Custom.
+- On iPadOS 18 and later, the conversion settings sheet is page-sized, so
+  every option fits in portrait.
+- On Mac, shortcut settings explain how the system alert volume affects sounds
+  you may hear when replacing selected text.
+- After an interrupted large-file or batch conversion on Mac, the workspace
+  can show where to check for temporary text in Finder. Dismissing the notice
+  clears the saved path. [#217](https://github.com/gewill/OpenCCman/issues/217)
+- Mac Services help explains how to use Import TXT when a large selection
+  times out or the original file’s trailing spaces need to be preserved.
+  [#22](https://github.com/gewill/OpenCCman/issues/22)
+
+### Fixed
+
+- On Mac, Services and shortcuts can deliver text to a hidden or minimized
+  workspace. When a read-only selection cannot be replaced, the conversion
+  shortcut brings the result back to the workspace. The global shortcut
+  setting now survives a restart.
+- Typing in a large document on Mac avoids repeated whole-document comparisons.
+- Large-file and batch conversions can write new output files on exFAT and
+  FAT32 volumes.
+- On iPhone and iPad, dismissing a stopped file task keeps its notice from
+  reopening automatically.
+- The Simplified and Traditional Chinese help and privacy links now open the
+  corresponding language pages. The online help button uses the selected
+  language.
 
 ## [2.3] - 2026-11-19
 

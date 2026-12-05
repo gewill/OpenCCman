@@ -17,13 +17,13 @@
 "help_method1_content_macos27" = "OpenCCman provides two right-click services:\n\n• \"Convert Chinese Text with OpenCCman\" - Converts the selected text with your current settings and replaces it in place\n• \"Open Selected Text in OpenCCman\" - Opens the app with the selected text for manual conversion\n\n1. Select text in an app that supports Services, such as TextEdit\n2. Right-click and choose your preferred service from the Services menu\n3. For convert service: text is converted and replaced in place\n4. For open service: OpenCCman opens with the text ready for conversion\n\nServices don't need Device Control and Data Access.";
 
 "help_method2_title" = "Method 2: Global Keyboard Shortcuts";
-"help_method2_content" = "OpenCCman provides two global keyboard shortcuts:\n\n• Convert Selected Text (default: ⌘⌥T): copies, converts, and pastes back into an editable text field without opening the main window. Where a paste can't replace the selection, such as in terminals, OpenCCman shows the original and the result instead; for read-only text, use Open Selected Text\n• Open Selected Text (default: ⌘⌥R): opens the selection in OpenCCman for manual conversion\n\n1. Configure shortcuts and grant Accessibility permission in Settings > Global Shortcut\n2. Select Chinese text in an editable text field\n3. Press the shortcut and keep the app and selection unchanged until it finishes\n\nReplacement is cancelled if input, the active app, clipboard, or selected text changes. Failure and success messages can be switched on or off separately.";
-"help_method2_content_macos27" = "OpenCCman provides two global keyboard shortcuts:\n\n• Convert Selected Text (default: ⌘⌥T): copies, converts, and pastes back into an editable text field without opening the main window. Where a paste can't replace the selection, such as in terminals, OpenCCman shows the original and the result instead; for read-only text, use Open Selected Text\n• Open Selected Text (default: ⌘⌥R): opens the selection in OpenCCman for manual conversion\n\n1. Configure shortcuts and grant Device Control and Data Access in Settings > Global Shortcut\n2. Select Chinese text in an editable text field\n3. Press the shortcut and keep the app and selection unchanged until it finishes\n\nReplacement is cancelled if input, the active app, clipboard, or selected text changes. Failure and success messages can be switched on or off separately.";
+"help_method2_content" = "OpenCCman provides two global keyboard shortcuts:\n\n• Convert Selected Text (default: ⌘⌥T): copies, converts, and pastes back into an editable text field without opening the main window. In terminals, or when the original text remains selected after pasting, OpenCCman shows the original and the result.\n• Open Selected Text (default: ⌘⌥R): opens the selection in OpenCCman for manual conversion\n\n1. Configure shortcuts and grant Accessibility permission in Settings > Global Shortcut\n2. Select Chinese text\n3. Press the shortcut and keep the app and selection unchanged until it finishes\n\nReplacement is cancelled if input, the active app, clipboard, or selected text changes. Failure and success messages can be switched on or off separately.";
+"help_method2_content_macos27" = "OpenCCman provides two global keyboard shortcuts:\n\n• Convert Selected Text (default: ⌘⌥T): copies, converts, and pastes back into an editable text field without opening the main window. In terminals, or when the original text remains selected after pasting, OpenCCman shows the original and the result.\n• Open Selected Text (default: ⌘⌥R): opens the selection in OpenCCman for manual conversion\n\n1. Configure shortcuts and grant Device Control and Data Access in Settings > Global Shortcut\n2. Select Chinese text\n3. Press the shortcut and keep the app and selection unchanged until it finishes\n\nReplacement is cancelled if input, the active app, clipboard, or selected text changes. Failure and success messages can be switched on or off separately.";
 
 "help_service_tip" = "To replace text with a keyboard shortcut, assign one to \"Convert Chinese Text with OpenCCman\" in System Settings > Keyboard > Keyboard Shortcuts > Services > Text.";
 
 "help_service_details_title" = "Service Details";
-"help_service_details_content" = "• Convert Service: Best for quick, automatic conversion when you're confident with current settings\n• Open Service: Perfect when you want to review the text, adjust conversion settings, or keep both original and converted text visible\n• Both services are available in apps that support the macOS Services menu; some apps may not offer them";
+"help_service_details_content" = "• Convert Service: Best for quick, automatic conversion when you're confident with current settings\n• Open Service: Perfect when you want to review the text, adjust conversion settings, or keep both original and converted text visible\n• Both services are available in apps that support the macOS Services menu; some apps may not offer them\n\nLarge selections can keep the other app waiting. If the service times out or you need to preserve trailing spaces, use Import TXT in OpenCCman to convert your UTF-8 file and save the result under a new name.";
 
 "help_conclusion" = "Use the Convert global shortcut to replace text in a supported editable field. Changes during conversion cancel replacement. Services offer an alternative without Accessibility permission. Use Open Selected Text to review or adjust settings in OpenCCman.";
 "help_conclusion_macos27" = "Use the Convert global shortcut to replace text in a supported editable field. Changes during conversion cancel replacement. Services offer an alternative without Device Control and Data Access. Use Open Selected Text to review or adjust settings in OpenCCman.";
@@ -63,10 +63,10 @@
 "Accessibility permission required_macos27" = "Device Control and Data Access required";
 
 "Global shortcut feature is only available on macOS" = "Global shortcut feature is only available on macOS";
-"shortcut_instructions_enabled" = "1. Enable global shortcuts above\n2. Set your preferred key combinations\n3. Select Chinese text in a supported editable text field\n4. Press the shortcut:\n   • Convert: converts and pastes into the original app; in terminals, OpenCCman shows the result instead\n   • Open: loads the selection in OpenCCman for manual conversion, also for read-only text\n\nKeep the app and selection unchanged until conversion finishes. Changes cancel replacement. Configure feedback messages above.";
+"shortcut_instructions_enabled" = "1. Enable global shortcuts above\n2. Set your preferred key combinations\n3. Select Chinese text\n4. Press the shortcut:\n   • Convert: converts and pastes into the original app; OpenCCman shows the result for terminal selections or when the original text remains selected\n   • Open: loads the selection in OpenCCman for manual conversion, also for read-only text\n\nKeep the app and selection unchanged until conversion finishes. Changes cancel replacement. Configure feedback messages above.";
 "shortcut_instructions_disabled" = "To use the global shortcut features:\n1. First grant accessibility permission above\n2. After granting permission, click \"Refresh\" to update status\n3. Then enable the global shortcuts and configure your shortcuts\n\nAccessibility permission lets OpenCCman send copy and paste keystrokes to other applications.";
 "shortcut_instructions_disabled_macos27" = "To use the global shortcut features:\n1. First grant Device Control and Data Access above\n2. After granting permission, click \"Refresh\" to update status\n3. Then enable the global shortcuts and configure your shortcuts\n\nDevice Control and Data Access lets OpenCCman send copy and paste keystrokes to other applications.";
-"shortcut_tips" = "• Results for terminals appear in OpenCCman instead of being pasted; use Open for read-only text\n• Keep the selection unchanged until conversion finishes\n• Use distinct key combinations for global shortcuts and Services\n• Configure failure and success messages independently";
+"shortcut_tips" = "• After a replacement, some apps play the system alert sound when OpenCCman checks the selection. Adjust Alert volume in your Mac’s Sound settings.\n• Keep the selection unchanged until conversion finishes\n• Use distinct key combinations for global shortcuts and Services\n• Configure failure and success messages independently";
 "shortcut_services_title" = "Replace Selected Text";
 "shortcut_services_content" = "Services are an alternative for apps that support them and do not need Accessibility permission. Choose “Convert Chinese Text with OpenCCman” from the Services menu, or assign a shortcut in System Settings > Keyboard > Keyboard Shortcuts > Services > Text. Use a different key combination from your global shortcuts.";
 "shortcut_services_content_macos27" = "Services are an alternative for apps that support them and do not need Device Control and Data Access. Choose “Convert Chinese Text with OpenCCman” from the Services menu, or assign a shortcut in System Settings > Keyboard > Keyboard Shortcuts > Services > Text. Use a different key combination from your global shortcuts.";
@@ -88,6 +88,24 @@
 "preset_taiwan" = "Taiwan · Standard + Idioms";
 "preset_hong_kong" = "Hong Kong · Traditional";
 "preset_custom" = "Custom";
+
+// Source × target conversion (#305)
+"standard_opencc_traditional" = "OpenCC Traditional";
+"standard_taiwan" = "Taiwan Traditional";
+"standard_hong_kong" = "Hong Kong Traditional";
+"configuration_preview_title" = "Compare Configurations";
+"configuration_preview_use" = "Use This Configuration";
+"configuration_preview_too_large" = "Choose a passage of up to 16 KiB of UTF-8 text to compare.";
+"configuration_preview_failed" = "Couldn’t generate the previews. Reopen the comparison to try again.";
+"standard_kyujitai" = "Japanese Kyūjitai";
+"standard_shinjitai" = "Japanese Shinjitai";
+"conversion_kanji_explanation" = "Converts Japanese kanji between old and new forms. The text stays in its original language.";
+"conversion_source" = "From";
+"conversion_target" = "To";
+"conversion_swap" = "Swap";
+"conversion_swap_accessibility" = "Swap From and To";
+"conversion_configuration_name" = "OpenCC configuration: %@";
+"show_conversion_configuration_name" = "Show OpenCC Configuration Names";
 "shortcut_convert_title" = "Convert Chinese Text";
 "shortcut_convert_short_title" = "Convert Chinese";
 "shortcut_convert_description" = "Convert text with OpenCCman and pass the result to the next Shortcuts action.";
@@ -117,6 +135,10 @@
 "whats_new_files_detail" = "Import or drop one UTF-8 TXT file up to 10 MiB, then export the converted result to a location you choose.";
 "whats_new_reliability_title" = "Stay in control";
 "whats_new_reliability_detail" = "Cancel a conversion to stop its result from appearing. Import errors keep your draft, and unfinished conversions do not use your daily allowance.";
+"whats_new_source_target_title" = "Choose From and To";
+"whats_new_source_target_detail" = "Like the OpenCC web converter, choose From and To, or swap them. Japanese options convert old and new kanji forms, keeping the original language.";
+"whats_new_taiwan_phrases_title" = "Taiwan Phrases Setting Updated";
+"whats_new_taiwan_phrases_detail" = "If you chose OpenCC Traditional with Taiwan Idiom, OpenCCman now converts to Taiwan Traditional with Taiwan phrases (s2twp). A few variant characters differ from before.";
 
 "On" = "On";
 
@@ -345,3 +367,43 @@
 "shortcut_paste_sent" = "The converted text was sent to the original app.";
 
 "shortcut_clipboard_unreadable" = "Cancelled: the current clipboard contents can't be fully backed up, so nothing was changed. Copy something else and retry.";
+"file_recovery_title" = "Check temporary conversion file";
+"file_recovery_explanation" = "An interrupted conversion may have left text at the path below. Use Go to Folder in Finder to inspect it. If an external volume was disconnected, reconnect it first. If its mount location changed, use the new location. Dismissing this notice only removes the saved path.";
+"file_recovery_acknowledge" = "Dismiss this notice";
+"ocr_title" = "Text from Image";
+"ocr_review_hint" = "Review the text before replacing the source. If words are missing or wrong in a long screenshot, crop the section you need and choose the cropped image.";
+"ocr_choose_image" = "Choose Image";
+"ocr_recognizing" = "Recognizing text…";
+"ocr_review_text" = "Recognized text";
+"ocr_use_text" = "Use as Source";
+"ocr_no_text" = "No text found. Try a clearer image.";
+"ocr_error" = "Could not read this image. Try another image.";
+
+"history_title" = "Conversion History";
+"history_enable" = "Save conversions on this device";
+"history_policy" = "When enabled, history saves the source, result and settings of successful workspace conversions on this device. It keeps up to 20 entries for 7 days, within 10 MiB total. Turning it off stops new entries. Existing entries can still be restored or deleted and expire as usual when the app runs.";
+"history_clear" = "Clear History";
+"history_delete" = "Delete";
+"history_restore" = "Restore";
+"history_confirm_clear" = "Permanently delete all conversion history on this device?";
+"history_confirm_delete" = "Permanently delete this entry?";
+"history_confirm_restore" = "Replace the current draft and result with this entry?";
+"history_empty" = "No saved conversions";
+"history_retry" = "Retry";
+"history_oversize" = "Conversion finished. This entry exceeds the 10 MiB history limit and was skipped.";
+"history_unavailable" = "Conversion history is unavailable. Try again in Conversion History.";
+
+"whats_new_configuration_preview_title" = "Compare before you convert";
+
+"whats_new_configuration_preview_detail" = "Preview your draft or selected passage with all configurations, up to 16 KiB of UTF-8 text. Previewing and choosing a configuration are free and use no daily conversions. Choose Convert separately to update the result.";
+
+"whats_new_image_text_title" = "Bring text out of an image";
+
+"whats_new_image_text_detail" = "Choose a PNG, JPEG or HEIC file to read text on your device. Review and correct it, then use the text as your source. Workspace conversion follows the usual daily allowance.";
+
+"whats_new_history_title" = "Keep a history when you choose";
+
+"whats_new_history_detail" = "History is off by default. Enable it in Conversion History to save successful workspace conversions on this device. Keep up to 20 entries within 10 MiB, for 7 days. Restore or delete entries, or clear the list.";
+
+"help_workspace_title" = "Working with your text";
+"help_workspace_content" = "Choose From and To in the conversion settings. Japanese options convert kanji forms, keeping the original language.\n\nCompare Configurations previews the draft or a selected passage up to 16 KiB of UTF-8 text. Previewing and choosing a configuration are free, even after the daily allowance is used. Choosing a row changes the settings only. Press Convert separately to update the workspace result under the usual allowance.\n\nText from Image reads PNG, JPEG and HEIC files on your device. Review and correct the recognized text before using it as the source. For missing or incorrect words in a long screenshot, crop the section you need. Recognition has no Pro requirement. Workspace conversion follows the usual allowance.\n\nConversion History is off by default. Enable it to save successful workspace conversions on this device. Keep up to 20 entries within 10 MiB total. Entries expire after 7 days and are removed when the app runs. Turning it off stops new entries. Existing entries can still be restored or deleted. Clear History removes them all. File conversion, Shortcuts and Share sheet actions do not add entries by themselves.";
