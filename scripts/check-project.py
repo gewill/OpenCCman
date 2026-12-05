@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Parse every app source and localization; discovery or command errors are fatal."""
 import os
+import plistlib
 from pathlib import Path
 import subprocess
 
@@ -29,6 +30,12 @@ def main():
         ROOT / "OpenCCman/Info.plist", ROOT / "OpenCCman/OpenCCman.entitlements",
         ROOT / "OpenCCman/PrivacyInfo.xcprivacy",
     ])], check=True)
+    if any("systemUptime" in source.read_text(encoding="utf-8") for source in sources):
+        manifest = plistlib.loads((ROOT / "OpenCCman/PrivacyInfo.xcprivacy").read_bytes())
+        if not any(entry["NSPrivacyAccessedAPIType"] == "NSPrivacyAccessedAPICategorySystemBootTime"
+                   and "35F9.1" in entry["NSPrivacyAccessedAPITypeReasons"]
+                   for entry in manifest["NSPrivacyAccessedAPITypes"]):
+            raise ValueError("Missing privacy reason 35F9.1 for app elapsed-time measurements")
     for source in sources:
         subprocess.run(["xcrun", "swiftc", "-frontend", "-parse", str(source)], check=True)
     for localization in localizations:
