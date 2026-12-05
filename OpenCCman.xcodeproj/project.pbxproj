@@ -196,6 +196,8 @@
 		CC2609280000000000000012 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		CC2609280000000000000013 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/AppShortcuts.strings"; sourceTree = "<group>"; };
 		CC2609280000000000000014 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/AppShortcuts.strings"; sourceTree = "<group>"; };
+		CC2412000000000000000010 /* zh-Hant-HK */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant-HK"; path = "zh-Hant-HK.lproj/AppShortcuts.strings"; sourceTree = "<group>"; };
+		CC2412000000000000000011 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "ja.lproj/AppShortcuts.strings"; sourceTree = "<group>"; };
 		0920E96B2E3F4D3C003C9715 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		095E17442E40746F0051BBB7 /* ServicesMenu.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = ServicesMenu.xcstrings; sourceTree = "<group>"; };
 		CC0912202600000000000012 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -242,6 +244,8 @@
 		BE727E392B2E00D000C63DB2 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		BE727E3B2B2E00D300C63DB2 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		BE727E3C2B2E00D500C63DB2 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		CC2412000000000000000020 /* zh-Hant-HK */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant-HK"; path = "zh-Hant-HK.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		CC2412000000000000000021 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "ja.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		BEA770E32B2C904900AFA2F0 /* OpenCCman.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenCCman.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BEA770E62B2C904900AFA2F0 /* OpenCCmanApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCCmanApp.swift; sourceTree = "<group>"; };
 		BEA770E82B2C904900AFA2F0 /* HomeScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeScene.swift; sourceTree = "<group>"; };
@@ -588,6 +592,8 @@
 				Base,
 				"zh-Hans",
 				"zh-Hant",
+				"zh-Hant-HK",
+				ja,
 			);
 			mainGroup = BEA770DA2B2C904900AFA2F0;
 			packageReferences = (
@@ -771,6 +777,8 @@
 				CC2609280000000000000012 /* en */,
 				CC2609280000000000000013 /* zh-Hans */,
 				CC2609280000000000000014 /* zh-Hant */,
+				CC2412000000000000000010 /* zh-Hant-HK */,
+				CC2412000000000000000011 /* ja */,
 			);
 			name = AppShortcuts.strings;
 			sourceTree = "<group>";
@@ -781,6 +789,8 @@
 				BE727E392B2E00D000C63DB2 /* en */,
 				BE727E3B2B2E00D300C63DB2 /* zh-Hans */,
 				BE727E3C2B2E00D500C63DB2 /* zh-Hant */,
+				CC2412000000000000000020 /* zh-Hant-HK */,
+				CC2412000000000000000021 /* ja */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";

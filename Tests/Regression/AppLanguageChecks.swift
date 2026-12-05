@@ -22,13 +22,13 @@ enum AppLanguageChecks {
     }
 
     for (choice, path) in [(LocaleConstants.en, "en"), (.zh_Hans, "zh-Hans"), (.zh_Hant, "zh-Hant"),
-                           (.system, LocaleConstants.systemIdentifier.replacingOccurrences(of: "_", with: "-"))] {
+                           (.zh_Hant_HK, "zh-Hant"), (.ja, "en")] {
       precondition(["en", "zh-Hans", "zh-Hant"].contains(path))
       precondition(choice.helpUrl == "https://openccman.gewill.org/\(path)/support.html")
       precondition(choice.privacyUrl == "https://openccman.gewill.org/\(path)/privacy.html")
     }
     for (tag, expected) in [("zh-Hans-CN", "zh-Hans"), ("zh-Hant-TW", "zh-Hant"),
-                            ("en-US", "en"), ("ja-JP", "zh-Hant")] {
+                            ("en-US", "en"), ("ja-JP", "en"), ("zh-HK", "zh-Hant")] {
       let resolved = LocaleConstants.match(tag: tag)
       precondition(resolved?.helpUrl == "https://openccman.gewill.org/\(expected)/support.html")
       precondition(resolved?.privacyUrl == "https://openccman.gewill.org/\(expected)/privacy.html")
@@ -44,7 +44,7 @@ enum AppLanguageChecks {
   /// `AppleLanguages` and bundle lookup need hyphens; `identifier` stays underscored.
   private static func checkLanguageTags() {
     precondition(LocaleConstants.zh_Hans.languageTag == "zh-Hans")
-    precondition(LocaleConstants.zh_Hant.languageTag == "zh-Hant")
+    precondition(LocaleConstants.zh_Hant.languageTag == "zh-Hant-TW")
     precondition(LocaleConstants.en.languageTag == "en")
     precondition(LocaleConstants.zh_Hans.identifier == "zh_Hans",
                  "The SDK bridge and its regression check expect the underscore form")
@@ -59,7 +59,7 @@ enum AppLanguageChecks {
   }
 
   private static func checkAppleLanguagesSync() {
-    for choice in [LocaleConstants.en, .zh_Hans, .zh_Hant] {
+    for choice in LocaleConstants.allCases where choice != .system {
       LocaleConstants.syncToUserDefaults(choice)
       precondition(storedAppleLanguages == [choice.languageTag],
                    "A language choice must be stored as a single BCP-47 tag")
@@ -104,8 +104,14 @@ enum AppLanguageChecks {
       ("zh-Hant", .zh_Hant), ("zh_Hant", .zh_Hant), ("zh-Hant-TW", .zh_Hant),
       ("zh-Hans", .zh_Hans), ("zh-Hans-CN", .zh_Hans),
       ("en", .en), ("en-US", .en),
-      ("fr", .zh_Hant),
+      ("zh_HK", .zh_Hant_HK), ("zh-Hant-HK", .zh_Hant_HK), ("zh-MO", .zh_Hant_HK),
+      ("zh-Hans-HK", .zh_Hans), ("zh-Hant-CN", .zh_Hant), ("ja-JP", .ja),
+      ("zh-CN", .zh_Hans), ("zh-SG", .zh_Hans), ("zh", .zh_Hans), ("en-HK", .en),
     ]
+    precondition(LocaleConstants.match(tag: "fr") == nil)
+    precondition(LocaleConstants.resolve(preferences: ["fr-CA", "zh-HK", "ja-JP"]) == .zh_Hant_HK)
+    precondition(LocaleConstants.resolve(preferences: ["de", "ja"]) == .ja)
+    precondition(LocaleConstants.resolve(preferences: ["fr"]) == .en)
     for (tag, expected) in expectations {
       precondition(LocaleConstants.match(tag: tag) == expected,
                    "Tag \(tag) must resolve to \(expected.rawValue)")

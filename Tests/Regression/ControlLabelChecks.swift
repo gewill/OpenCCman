@@ -11,12 +11,13 @@ enum ControlLabelChecks {
       ("zh_Hans", "简体中文"),
       ("zh-Hant", "簡體中文"),
       ("zh_Hant", "簡體中文"),
+      ("zh-Hant-TW", "簡體中文"), ("zh-HK", "簡體中文"), ("ja-JP", "簡体字中国語"),
     ]
     for (identifier, label) in expected {
       let actual = "Simplified Chinese".localized(in: Locale(identifier: identifier), bundle: bundle)
       precondition(actual == label, "\(identifier): expected \(label), got \(actual)")
     }
-    for identifier in ["en", "zh-Hans", "zh-Hant"] {
+    for identifier in ["en", "zh-Hans", "zh-Hant", "zh-Hant-HK", "ja"] {
       let locale = Locale(identifier: identifier)
       for key in ["Simplified Chinese", "OpenCC Standard", "Taiwan Standard", "HongKong Standard", "Not convert", "Taiwan Idiom", "HongKong Idiom", "On", "Off", "In progress", "Online help"] {
         let result = key.localized(in: locale, bundle: bundle)
@@ -25,6 +26,9 @@ enum ControlLabelChecks {
       }
       precondition("missing_test_key".localized(in: locale, bundle: bundle) == "missing_test_key")
     }
+    precondition("Global Shortcut".localized(in: Locale(identifier: "zh-Hant-TW"), bundle: bundle) == "全域快速鍵")
+    precondition("Global Shortcut".localized(in: Locale(identifier: "zh-HK"), bundle: bundle) == "全域快捷鍵")
+
     // Locale changes must not reuse the label from the first presentation.
     let simplified = "Simplified Chinese".localized(in: Locale(identifier: "zh-Hans"), bundle: bundle)
     let traditional = "Simplified Chinese".localized(in: Locale(identifier: "zh-Hant"), bundle: bundle)
