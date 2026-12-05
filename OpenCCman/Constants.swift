@@ -123,7 +123,8 @@ enum LocaleConstants: String, CaseIterable, Identifiable, Pickable {
     switch self {
     case .system: return Self.systemPreferredLocale.websiteLanguage
     case .zh_Hant, .zh_Hant_HK: return "zh-Hant"
-    case .ja, .en: return "en"
+    case .ja: return "ja"
+    case .en: return "en"
     case .zh_Hans: return "zh-Hans"
     }
   }

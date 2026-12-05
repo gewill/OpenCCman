@@ -22,13 +22,13 @@ enum AppLanguageChecks {
     }
 
     for (choice, path) in [(LocaleConstants.en, "en"), (.zh_Hans, "zh-Hans"), (.zh_Hant, "zh-Hant"),
-                           (.zh_Hant_HK, "zh-Hant"), (.ja, "en")] {
-      precondition(["en", "zh-Hans", "zh-Hant"].contains(path))
+                           (.zh_Hant_HK, "zh-Hant"), (.ja, "ja")] {
+      precondition(["en", "zh-Hans", "zh-Hant", "ja"].contains(path))
       precondition(choice.helpUrl == "https://openccman.gewill.org/\(path)/support.html")
       precondition(choice.privacyUrl == "https://openccman.gewill.org/\(path)/privacy.html")
     }
     for (tag, expected) in [("zh-Hans-CN", "zh-Hans"), ("zh-Hant-TW", "zh-Hant"),
-                            ("en-US", "en"), ("ja-JP", "en"), ("zh-HK", "zh-Hant")] {
+                            ("en-US", "en"), ("ja-JP", "ja"), ("zh-HK", "zh-Hant")] {
       let resolved = LocaleConstants.match(tag: tag)
       precondition(resolved?.helpUrl == "https://openccman.gewill.org/\(expected)/support.html")
       precondition(resolved?.privacyUrl == "https://openccman.gewill.org/\(expected)/privacy.html")
